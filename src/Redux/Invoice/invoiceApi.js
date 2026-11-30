@@ -57,6 +57,7 @@ export const invoiceApi = baseApi.injectEndpoints({
         method: 'GET',
         responseHandler: (response) => response.blob(),
       }),
+      keepUnusedDataFor: 0,
     }),
 
     // 3. GET /api/invoices/next-number (Predict next sequential invoice number)

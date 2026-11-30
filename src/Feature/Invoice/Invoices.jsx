@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -48,10 +48,18 @@ export const Invoices = () => {
     customerName: '',
     customerId: null,
     url: null,
-    blob: null,
     loading: false,
     invoiceType: 'withGST',
   });
+
+  useEffect(() => {
+    const currentUrl = previewModal.url;
+    return () => {
+      if (currentUrl) {
+        window.URL.revokeObjectURL(currentUrl);
+      }
+    };
+  }, [previewModal.url]);
 
   const [downloadingId, setDownloadingId] = useState(null);
   const [emailingId, setEmailingId] = useState(null);
@@ -169,7 +177,6 @@ export const Invoices = () => {
       customerName: custName,
       customerId: custId,
       url: null,
-      blob: null,
       loading: true,
       invoiceType: inv.invoiceType || 'withGST',
     });
@@ -185,7 +192,6 @@ export const Invoices = () => {
         customerName: custName,
         customerId: custId,
         url: blobUrl,
-        blob: pdfBlob,
         loading: false,
         invoiceType: inv.invoiceType || 'withGST',
       });
@@ -199,7 +205,6 @@ export const Invoices = () => {
         customerName: '',
         customerId: null,
         url: null,
-        blob: null,
         loading: false,
         invoiceType: 'withGST',
       });
@@ -217,7 +222,6 @@ export const Invoices = () => {
       customerName: '',
       customerId: null,
       url: null,
-      blob: null,
       loading: false,
       invoiceType: 'withGST',
     });
@@ -600,16 +604,15 @@ export const Invoices = () => {
                   Share via Email
                 </Button>
 
-                {previewModal.blob && (
+                {previewModal.url && (
                   <Button
                     variant="primary"
                     size="sm"
                     icon={Download}
                     onClick={() => {
-                      if (!previewModal.blob) return;
-                      const url = window.URL.createObjectURL(new Blob([previewModal.blob], { type: 'application/pdf' }));
+                      if (!previewModal.url) return;
                       const a = document.createElement('a');
-                      a.href = url;
+                      a.href = previewModal.url;
                       const cleanCust = (previewModal.customerName || 'Customer').replace(/[\s\/\\]+/g, '');
                       a.download = previewModal.invoiceType === 'withGST'
                         ? `TAX-Invoice-${cleanCust}-${previewModal.invoiceNo}.pdf`
@@ -617,7 +620,6 @@ export const Invoices = () => {
                       document.body.appendChild(a);
                       a.click();
                       a.remove();
-                      window.URL.revokeObjectURL(url);
                       toast.success('Downloaded invoice PDF');
                     }}
                   >

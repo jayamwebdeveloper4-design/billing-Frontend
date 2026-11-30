@@ -3,15 +3,14 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './Layout';
 import { useAuth } from '../context/AuthContext';
 
-import Customer from '../Feature/Customers/Customer';
-import CustomerDetails from '../Feature/Customers/CustomerDetails';
-import Renewal from '../Feature/Renewals/Renewal';
-import SMTPSetting from '../Feature/SMTP/SMTPSetting';
-import GstSettings from '../Feature/GstSettings/GstSettings';
-import Proforma from '../Feature/Prodorma/Proforma';
-import Profile from '../Feature/Profile/Profile';
-
 // Lazy-loaded pages
+const Customer = lazy(() => import('../Feature/Customers/Customer'));
+const CustomerDetails = lazy(() => import('../Feature/Customers/CustomerDetails'));
+const Renewal = lazy(() => import('../Feature/Renewals/Renewal'));
+const SMTPSetting = lazy(() => import('../Feature/SMTP/SMTPSetting'));
+const GstSettings = lazy(() => import('../Feature/GstSettings/GstSettings'));
+const Proforma = lazy(() => import('../Feature/Prodorma/Proforma'));
+const Profile = lazy(() => import('../Feature/Profile/Profile'));
 const Login = lazy(() => import('../pages/login'));
 // const Dashboard = lazy(() => import('../pages/dashboard'));
 const Dashboard = lazy(() => import('../Feature/DashBoard/Dashboard'));
