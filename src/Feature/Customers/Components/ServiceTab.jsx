@@ -195,25 +195,54 @@ export const ServiceTab = ({ customer }) => {
         key: 'services',
         label: 'Services',
         render: (order) => (
-          <div className="flex flex-wrap gap-1.5 items-center">
-            {order.products?.map((p, idx) => (
-              <div
-                key={p._id || idx}
-                className="inline-flex items-center gap-1.5 bg-blue-50/80 border border-blue-200/70 text-blue-900 px-2 py-0.5 rounded-md text-xs font-semibold"
-              >
-                <span>{p.product}</span>
-                {p.variant && (
-                  <span className="text-[10px] text-blue-600 font-normal">
-                    ({p.variant})
-                  </span>
-                )}
-                {p.deactive && (
-                  <span className="text-[9px] font-black uppercase tracking-wider px-1 py-0.2 bg-red-100 text-red-700 rounded">
-                    Inactive
-                  </span>
-                )}
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap gap-1.5 items-center">
+              {order.products?.map((p, idx) => (
+                <div
+                  key={p._id || idx}
+                  className="inline-flex items-center gap-1.5 bg-blue-50/80 border border-blue-200/70 text-blue-900 px-2 py-0.5 rounded-md text-xs font-semibold"
+                >
+                  <span>{p.product}</span>
+                  {p.variant && (
+                    <span className="text-[10px] text-blue-600 font-normal">
+                      ({p.variant})
+                    </span>
+                  )}
+                  {p.deactive && (
+                    <span className="text-[9px] font-black uppercase tracking-wider px-1 py-0.2 bg-red-100 text-red-700 rounded">
+                      Inactive
+                    </span>
+                  )}
+                </div>
+              )) || <span className="text-gray-400 italic text-xs">No services</span>}
+            </div>
+            {order.products?.some((p) => Array.isArray(p.modificationHistory) && p.modificationHistory.length > 0) && (
+              <div className="space-y-1 pt-0.5">
+                {order.products.map((p) => {
+                  const history = p.modificationHistory;
+                  if (!Array.isArray(history) || !history.length) return null;
+                  const latest = history[history.length - 1];
+                  const isUp = latest.modificationType === 'upgrade';
+                  return (
+                    <div
+                      key={`mod-${p._id}`}
+                      className={`text-[10px] px-2 py-1 rounded border flex flex-wrap items-center gap-1.5 ${
+                        isUp
+                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                          : 'bg-amber-50/70 border-amber-200 text-amber-900'
+                      }`}
+                    >
+                      <span className="font-bold uppercase">
+                        {isUp ? 'Upgraded' : 'Downgrade (Next Cycle)'}
+                      </span>
+                      <span>• {p.product}: ₹{latest.oldAmount} → ₹{latest.newAmount}</span>
+                      {isUp && <span>(Credit ₹{latest.creditApplied}, Due ₹{latest.netPayable})</span>}
+                      <span className="text-gray-600 italic">— "{latest.reason}"</span>
+                    </div>
+                  );
+                })}
               </div>
-            )) || <span className="text-gray-400 italic text-xs">No services</span>}
+            )}
           </div>
         ),
       },

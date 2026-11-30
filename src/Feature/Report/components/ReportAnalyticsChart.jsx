@@ -212,17 +212,19 @@ export const ReportAnalyticsChart = ({
                 );
               })}
 
-              {SERIES_DEFS.map((series) => {
+              {SERIES_DEFS.map((series, sIdx) => {
                 if (!visibleSeries[series.key]) return null;
                 const pts = buckets.map((b, i) => ({
                   x: getX(i),
                   y: getY(b[series.key]),
                 }));
                 return (
-                  <g key={series.key}>
+                  <g key={`${series.key}-${buckets.length}`}>
                     <path
                       d={createCurvedAreaPath(pts, svgHeight - paddingY)}
                       fill={`url(#${series.gradientId})`}
+                      style={{ animationDelay: `${sIdx * 80}ms` }}
+                      className="animate-page-enter"
                     />
                     <path
                       d={createCurvedPath(pts)}
@@ -231,10 +233,40 @@ export const ReportAnalyticsChart = ({
                       strokeWidth="3"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      style={{ animationDelay: `${sIdx * 90}ms` }}
+                      className="animate-line-draw"
                     />
                   </g>
                 );
               })}
+
+              {hoveredPointIdx !== null && buckets[hoveredPointIdx] && (
+                <g pointerEvents="none">
+                  <line
+                    x1={getX(hoveredPointIdx)}
+                    y1={paddingY}
+                    x2={getX(hoveredPointIdx)}
+                    y2={svgHeight - paddingY}
+                    stroke="#cbd5e1"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                  />
+                  {SERIES_DEFS.map((series) =>
+                    visibleSeries[series.key] ? (
+                      <circle
+                        key={`hover-dot-${series.key}`}
+                        cx={getX(hoveredPointIdx)}
+                        cy={getY(buckets[hoveredPointIdx][series.key])}
+                        r="5"
+                        fill={series.color}
+                        stroke="#ffffff"
+                        strokeWidth="2.5"
+                        className="animate-row-enter"
+                      />
+                    ) : null
+                  )}
+                </g>
+              )}
 
               {buckets.map((b, i) => {
                 const cx = getX(i);

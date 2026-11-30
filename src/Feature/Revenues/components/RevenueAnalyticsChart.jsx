@@ -317,7 +317,7 @@ export const RevenueAnalyticsChart = ({
               <text textAnchor="end" x="68" y="242">₹0</text>
             </g>
 
-            <path d={analytics.primaryArea} fill="url(#revenueGradient)" />
+            <path d={analytics.primaryArea} fill="url(#revenueGradient)" className="animate-page-enter" />
             <path
               d={analytics.secondaryLine}
               fill="none"
@@ -326,14 +326,17 @@ export const RevenueAnalyticsChart = ({
               strokeLinejoin="round"
               strokeWidth="2.2"
               strokeDasharray="5 4"
+              className="animate-page-enter"
             />
             <path
+              key={`pri-${period}-${analytics.points.length}`}
               d={analytics.primaryLine}
               fill="none"
               stroke="#2563eb"
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth="3"
+              className="animate-line-draw"
             />
 
             <g className="cursor-pointer">
@@ -353,6 +356,8 @@ export const RevenueAnalyticsChart = ({
                       fill={analytics.secondaryColor}
                       stroke="#ffffff"
                       strokeWidth={2}
+                      style={{ animationDelay: `${idx * 45 + 120}ms` }}
+                      className="animate-row-enter transition-all duration-150"
                     />
                     <circle
                       cx={pt.x}
@@ -361,6 +366,8 @@ export const RevenueAnalyticsChart = ({
                       fill="#2563eb"
                       stroke="#ffffff"
                       strokeWidth={isPeak ? 3 : 2.5}
+                      style={{ animationDelay: `${idx * 45 + 160}ms` }}
+                      className="animate-row-enter transition-all duration-150"
                     />
                   </g>
                 );
@@ -414,7 +421,8 @@ export const RevenueAnalyticsChart = ({
                       height={priH}
                       rx="4"
                       fill="#3b82f6"
-                      className="hover:fill-blue-700 transition-colors"
+                      style={{ animationDelay: `${idx * 40}ms` }}
+                      className="animate-bar-grow-y hover:fill-blue-700 transition-colors"
                     />
                     <rect
                       x={pt.x + 2}
@@ -423,7 +431,8 @@ export const RevenueAnalyticsChart = ({
                       height={secH}
                       rx="4"
                       fill={analytics.secondaryColor}
-                      className="opacity-90 hover:opacity-100 transition-opacity"
+                      style={{ animationDelay: `${idx * 40 + 60}ms` }}
+                      className="animate-bar-grow-y opacity-90 hover:opacity-100 transition-opacity"
                     />
                   </g>
                 );

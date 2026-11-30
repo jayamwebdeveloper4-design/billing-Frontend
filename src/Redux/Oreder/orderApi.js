@@ -62,6 +62,23 @@ export const orderApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // 5b. POST /api/orders/:id/modify (Modify order products with upgrade/downgrade & reason)
+    modifyOrder: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/orders/${id}/modify`,
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: 'Order', id },
+        { type: 'Order', id: 'LIST' },
+        { type: 'CustomerProduct', id: 'LIST' },
+        { type: 'CustomerProduct', id: `ORDER_${id}` },
+        { type: 'CustomerProduct', id: 'GROUPED' },
+        { type: 'Renewal', id: 'LIST' },
+      ],
+    }),
+
     // 6. DELETE /api/orders/:id (Delete order & associated products)
     deleteOrder: builder.mutation({
       query: (id) => ({
@@ -128,6 +145,7 @@ export const {
   useLazyGetOrdersByCustomerQuery,
   useCreateOrderMutation,
   useUpdateOrderMutation,
+  useModifyOrderMutation,
   useDeleteOrderMutation,
   useRecordOrderPaymentMutation,
   useDeleteOrderPaymentMutation,

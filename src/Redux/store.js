@@ -20,6 +20,8 @@ import { templateApi } from './Template/templateApi';
 import { userApi } from './User/userApi';
 import { revenueApi } from './Revenue/revenueApi';
 import { reportApi } from './Report/reportApi';
+import { aiDataApi } from './AiData/aiDataApi';
+import { dashboardApi } from './Dashboard/dashboardApi';
 
 export const store = configureStore({
   reducer: {
@@ -27,6 +29,7 @@ export const store = configureStore({
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(baseApi.middleware),
+  devTools: import.meta.env.DEV,
 });
 
 setupListeners(store.dispatch);
@@ -51,6 +54,8 @@ export {
   userApi,
   revenueApi,
   reportApi,
+  aiDataApi,
+  dashboardApi,
 };
 
 export default store;

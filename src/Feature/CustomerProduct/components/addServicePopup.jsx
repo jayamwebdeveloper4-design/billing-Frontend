@@ -49,6 +49,7 @@ export const AddServicePopup = ({
   orderStartDate = '',
   onAddService,
   editingService = null,
+  isEditOrderMode = false,
 }) => {
   const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
   const baseStartDate = orderStartDate || todayStr;
@@ -70,6 +71,9 @@ export const AddServicePopup = ({
   // Deactive states
   const [isDeactive, setIsDeactive] = useState(false);
   const [deactiveDate, setDeactiveDate] = useState(todayStr);
+
+  // Modification reason state (used when editing an existing saved order product)
+  const [modificationReason, setModificationReason] = useState('');
 
   // Find active product object
   const activeProduct = useMemo(() => {
@@ -111,6 +115,7 @@ export const AddServicePopup = ({
       setEndDate(editingService.endDate || calculateEndDate(baseStartDate, 'yearly', 1));
       setIsDeactive(!!editingService.deactive);
       setDeactiveDate(editingService.deactiveDate || todayStr);
+      setModificationReason(editingService.modificationReason || '');
     } else {
       setSelectedProductName('');
       setSelectedSubCategoryName('');
@@ -124,6 +129,7 @@ export const AddServicePopup = ({
       setEndDate(calculateEndDate(baseStartDate, 'yearly', 1));
       setIsDeactive(false);
       setDeactiveDate(todayStr);
+      setModificationReason('');
     }
   }, [isOpen, editingService, baseStartDate, todayStr]);
 
@@ -188,6 +194,38 @@ export const AddServicePopup = ({
     return unitPrice * qty;
   }, [unitPrice, quantity]);
 
+  // Upgrade / Downgrade preview when editing an existing saved product
+  const modificationPreview = useMemo(() => {
+    if (!isEditOrderMode || !editingService?._id) return null;
+    const oldPrice = Number(editingService.originalPrice ?? editingService.price) || 0;
+    const oldQty = Math.max(1, Number(editingService.originalQuantity ?? editingService.quantity) || 1);
+    const oldAmount = Math.round((oldPrice * oldQty + Number.EPSILON) * 100) / 100;
+    const newAmount = Math.round((totalSellingPrice + Number.EPSILON) * 100) / 100;
+
+    const paidAmount = Math.round(
+      ((editingService.paymentHistory || []).reduce((s, p) => s + (Number(p.amount) || 0), 0) + Number.EPSILON) * 100
+    ) / 100;
+
+    const isUpgrade = newAmount > oldAmount;
+    const credit = isUpgrade
+      ? (paidAmount >= oldAmount && oldAmount > 0 ? oldAmount : paidAmount > 0 ? paidAmount : 0)
+      : 0;
+    const netPayable = isUpgrade ? Math.max(0, Math.round((newAmount - credit + Number.EPSILON) * 100) / 100) : 0;
+
+    return {
+      isUpgrade,
+      oldAmount,
+      newAmount,
+      paidAmount,
+      credit,
+      netPayable,
+      hasChanged:
+        newAmount !== oldAmount ||
+        selectedProductName !== (editingService.originalProduct ?? editingService.product) ||
+        isDeactive !== !!editingService.deactive,
+    };
+  }, [isEditOrderMode, editingService, totalSellingPrice, selectedProductName, isDeactive]);
+
   // Handle cycle count or billing cycle change
   const handleCycleChange = (newCycle) => {
     setBillingCycle(newCycle);
@@ -234,7 +272,19 @@ export const AddServicePopup = ({
 
     const costPrice = activePlan?.costPrice || activeSubCategory?.costPrice || 0;
 
+    if (isEditOrderMode && editingService?._id && modificationPreview?.hasChanged && !modificationReason.trim()) {
+      toast.error('Modification reason is required');
+      return;
+    }
+
     const serviceItem = {
+      ...(editingService?._id ? { _id: editingService._id } : {}),
+      ...(editingService?.paymentHistory ? { paymentHistory: editingService.paymentHistory } : {}),
+      ...(editingService?.modificationHistory ? { modificationHistory: editingService.modificationHistory } : {}),
+      ...(editingService?.originalPrice !== undefined ? { originalPrice: editingService.originalPrice } : {}),
+      ...(editingService?.originalQuantity !== undefined ? { originalQuantity: editingService.originalQuantity } : {}),
+      ...(editingService?.originalProduct !== undefined ? { originalProduct: editingService.originalProduct } : {}),
+      ...(editingService?.originalVariant !== undefined ? { originalVariant: editingService.originalVariant } : {}),
       product: selectedProductName,
       variant: variantStr,
       subCategory: selectedSubCategoryName,
@@ -255,6 +305,7 @@ export const AddServicePopup = ({
       deactive: isDeactive,
       deactiveDate: isDeactive ? deactiveDate : '',
       deactiveYear: isDeactive ? (deactiveDate ? deactiveDate.split('-')[0] : '') : '',
+      modificationReason: modificationReason.trim(),
     };
 
     onAddService(serviceItem);
@@ -544,6 +595,61 @@ export const AddServicePopup = ({
               </div>
             </div>
           </div>
+
+          {/* Modification Preview & Reason (Edit Order mode for saved product) */}
+          {modificationPreview && (
+            <div className="p-3.5 rounded-xl border border-blue-200 bg-blue-50/50 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700">
+                  Modification Type
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                    modificationPreview.isUpgrade
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {modificationPreview.isUpgrade ? 'Upgrade' : 'Downgrade (Next Cycle)'}
+                </span>
+              </div>
+
+              {modificationPreview.isUpgrade ? (
+                <div className="grid grid-cols-3 gap-2 text-xs">
+                  <div className="bg-white rounded-lg p-2 border border-blue-100">
+                    <span className="block text-[10px] text-gray-500 font-semibold">Old Amount</span>
+                    <span className="font-bold text-gray-800">₹{modificationPreview.oldAmount.toLocaleString()}</span>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 border border-blue-100">
+                    <span className="block text-[10px] text-gray-500 font-semibold">Credit Applied</span>
+                    <span className="font-bold text-emerald-700">₹{modificationPreview.credit.toLocaleString()}</span>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 border border-blue-100">
+                    <span className="block text-[10px] text-gray-500 font-semibold">Net Payable</span>
+                    <span className="font-bold text-[#0052cc]">₹{modificationPreview.netPayable.toLocaleString()}</span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-amber-900 font-medium">
+                  Credit Applied: ₹0 (no immediate refund). Next renewal cycle amount will be set to{' '}
+                  <span className="font-bold">₹{modificationPreview.newAmount.toLocaleString()}</span>.
+                </p>
+              )}
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider select-none">
+                  MODIFICATION REASON {modificationPreview.hasChanged && <span className="text-red-500">*</span>}
+                </label>
+                <input
+                  type="text"
+                  placeholder="Enter reason for upgrade/downgrade..."
+                  value={modificationReason}
+                  onChange={(e) => setModificationReason(e.target.value)}
+                  className="w-full h-[38px] bg-white border border-[#c3c6d6] rounded-lg px-3 text-xs font-semibold text-gray-900 focus:border-[#0052cc] outline-none"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Footer buttons (Image 2 style) */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 shrink-0">

@@ -8,15 +8,18 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     base: env.VITE_BASENAME || '/',
     build: {
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              return 'vendor';
-            }
-          }
+  rollupOptions: {
+    output: {
+      manualChunks(id) {
+        if (id.includes('node_modules')) {
+          if (id.includes('xlsx')) return;
+          if (id.includes('react-dom') || id.includes('react-router')) return 'react-vendor';
+          if (id.includes('@reduxjs') || id.includes('react-redux')) return 'redux-vendor';
+          return 'vendor';
         }
-      }
-    }
+      },
+    },
+  },
+},
   }
 })

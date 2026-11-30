@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import * as XLSX from 'xlsx';
 import {
   CreditCard,
   X,
@@ -54,6 +53,7 @@ export const PaymentHistoryModal = ({
 
   const [paymentRows, setPaymentRows] = useState([]);
   const [gstin, setGstin] = useState(customer?.gstin || '');
+  const [isExporting, setIsExporting] = useState(false);
 
   // Initialize rows when modal opens or products load
   useEffect(() => {
@@ -128,47 +128,59 @@ export const PaymentHistoryModal = ({
   }, [paymentRows, customer?.state, gstRates]);
 
   // Download Sample Excel Format
-  const downloadSampleExcel = () => {
-    const defaultProduct = customerProducts[0]?.product || 'Web Development';
-    const sampleRows = [
-      {
-        'Payment Date': currentDate,
-        'Service': defaultProduct,
-        'Description': `Payment for ${defaultProduct}`,
-        'Payment Stage': 'Full',
-        'Paid Amount': 5000,
-        'With GST': 'No',
-        'GSTIN': '',
-      },
-      {
-        'Payment Date': currentDate,
-        'Service': customerProducts[1]?.product || defaultProduct,
-        'Description': 'Advance payment',
-        'Payment Stage': 'Advance',
-        'Paid Amount': 2000,
-        'With GST': 'Yes',
-        'GSTIN': customer?.gstin || '33AAAAA0000A1Z5',
-      },
-    ];
+  const downloadSampleExcel = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      const XLSX = await import('xlsx');
+      const defaultProduct = customerProducts[0]?.product || 'Web Development';
+      const sampleRows = [
+        {
+          'Payment Date': currentDate,
+          'Service': defaultProduct,
+          'Description': `Payment for ${defaultProduct}`,
+          'Payment Stage': 'Full',
+          'Paid Amount': 5000,
+          'With GST': 'No',
+          'GSTIN': '',
+        },
+        {
+          'Payment Date': currentDate,
+          'Service': customerProducts[1]?.product || defaultProduct,
+          'Description': 'Advance payment',
+          'Payment Stage': 'Advance',
+          'Paid Amount': 2000,
+          'With GST': 'Yes',
+          'GSTIN': customer?.gstin || '33AAAAA0000A1Z5',
+        },
+      ];
 
-    const worksheet = XLSX.utils.json_to_sheet(sampleRows);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Payments_Sample');
-    XLSX.writeFile(
-      workbook,
-      `Payment_Import_Sample_${(customer?.name || 'Customer').split(';')[0].trim().replace(/\s+/g, '_')}.xlsx`
-    );
-    toast.success('Downloaded sample payment Excel template!');
+      const worksheet = XLSX.utils.json_to_sheet(sampleRows);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Payments_Sample');
+      XLSX.writeFile(
+        workbook,
+        `Payment_Import_Sample_${(customer?.name || 'Customer').split(';')[0].trim().replace(/\s+/g, '_')}.xlsx`
+      );
+      toast.success('Downloaded sample payment Excel template!');
+    } catch (err) {
+      console.error('Excel export failed:', err);
+      toast.error('Failed to download sample Excel template.');
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   // Handle Excel Upload
   const handleExcelUpload = (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || isExporting) return;
 
+    setIsExporting(true);
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       try {
+        const XLSX = await import('xlsx');
         const data = new Uint8Array(evt.target.result);
         const workbook = XLSX.read(data, { type: 'array' });
         const firstSheetName = workbook.SheetNames[0];
@@ -279,8 +291,14 @@ export const PaymentHistoryModal = ({
         console.error('Excel parse error:', err);
         toast.error('Failed to read Excel file.');
       } finally {
+        setIsExporting(false);
         if (e.target) e.target.value = '';
       }
+    };
+    reader.onerror = () => {
+      setIsExporting(false);
+      toast.error('Failed to read Excel file.');
+      if (e.target) e.target.value = '';
     };
     reader.readAsArrayBuffer(file);
   };
@@ -375,21 +393,23 @@ export const PaymentHistoryModal = ({
             <button
               type="button"
               onClick={downloadSampleExcel}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              disabled={isExporting}
+              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               title="Download Sample Excel Template"
             >
               <Download className="w-3.5 h-3.5 text-gray-500" />
-              <span>Sample Excel</span>
+              <span>{isExporting ? 'Loading...' : 'Sample Excel'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              disabled={isExporting}
+              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               title="Import Payments from Excel"
             >
               <Upload className="w-3.5 h-3.5 text-gray-500" />
-              <span>Import Excel</span>
+              <span>{isExporting ? 'Loading...' : 'Import Excel'}</span>
             </button>
             <input
               type="file"

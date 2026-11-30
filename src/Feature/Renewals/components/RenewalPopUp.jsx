@@ -163,22 +163,29 @@ export const RenewalPopUp = ({
 
   // Financial Metrics: Only count payments belonging to the current/active renewal cycle
   const orderPayments = useMemo(() => {
-    // If not renewed yet, past payments from initial order or prior cycles do NOT count towards this upcoming renewal
+    // If not renewed yet, past payments from initial order or prior cycles do NOT count towards a future upcoming renewal
     if (!isRenewed) {
       const historyCycles = Array.isArray(renewal.renewalHistory)
         ? renewal.renewalHistory
         : [];
-      if (historyCycles.length > 0) {
-        const lastCycle = historyCycles[historyCycles.length - 1];
-        if (
-          lastCycle &&
-          lastCycle.paymentStatus === "Partially Paid" &&
-          Array.isArray(lastCycle.paymentStages) &&
-          lastCycle.paymentStages.length > 0
-        ) {
-          return lastCycle.paymentStages;
-        }
+      const lastCycle = historyCycles.length > 0 ? historyCycles[historyCycles.length - 1] : null;
+      if (
+        lastCycle &&
+        lastCycle.paymentStatus === "Partially Paid" &&
+        Array.isArray(lastCycle.paymentStages) &&
+        lastCycle.paymentStages.length > 0
+      ) {
+        return lastCycle.paymentStages;
       }
+
+      // If this is the initial/active cycle (not a future upcoming cycle) and root paymentHistory has payments
+      const isFutureUpcoming =
+        renewal.currentCycle?.renewalStatus === "upcoming" ||
+        lastCycle?.renewalStatus === "upcoming";
+      if (!isFutureUpcoming && Array.isArray(renewal.paymentHistory) && renewal.paymentHistory.length > 0) {
+        return renewal.paymentHistory;
+      }
+
       return [];
     }
 

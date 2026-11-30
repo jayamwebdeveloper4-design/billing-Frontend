@@ -270,35 +270,65 @@ export const Renewal = () => {
     () => [
       {
         key: 'dateColumn',
-        label: 'START DATE',
-        width: '160px',
+        label: paymentFilter === 'unpaid' ? 'CYCLE DATE' : 'START DATE',
+        width: paymentFilter === 'unpaid' ? '195px' : '160px',
         render: (row) => {
           const isPaid = paymentFilter === 'paid' || row.isFullyPaid;
-          const rawDate = row.startDate || row.displayDate;
-          const formattedDate = formatDateDot(rawDate);
+
+          if (isPaid) {
+            const rawDate = row.startDate || row.displayDate;
+            const formattedDate = formatDateDot(rawDate);
+            return (
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border w-fit text-emerald-700 bg-emerald-50 border-emerald-200">
+                  RENEWED
+                </span>
+                <span className="text-sm font-bold text-gray-900 tracking-tight">
+                  {formattedDate}
+                </span>
+              </div>
+            );
+          }
+
+          // Unpaid view: show Cycle Start & End Date + Expired / Upcoming badge
+          const activeCycle = Array.isArray(row.renewalHistory)
+            ? row.renewalHistory.find((c) => c.renewalStatus === 'active' || c.renewalStatus === 'upcoming') ||
+              row.renewalHistory[row.renewalHistory.length - 1]
+            : null;
+
+          const cycleStart = row.startDate || activeCycle?.startDate || row.displayDate;
+          const cycleEnd = row.endDate || activeCycle?.endDate || '';
+          const formattedStart = formatDateDot(cycleStart);
+          const formattedEnd = formatDateDot(cycleEnd);
+
+          const isExpired =
+            checkIsExpired(cycleEnd) ||
+            row.isExpired ||
+            row.badgeText === 'EXPIRED' ||
+            row.renewalStatus === 'not renewed' ||
+            row.renewalStatus === 'not_renewal';
+
+          const isPartial =
+            row.isPartial ||
+            row.renewalPayment === 'partial' ||
+            row.paymentStatus === 'Partially Paid' ||
+            (Number(row.balanceDue) > 0 && Number(row.totalPaidAmount) > 0);
 
           let badgeClass = 'text-amber-700 bg-amber-50 border-amber-200';
           let badgeText = 'UPCOMING';
 
-          if (isPaid) {
-            badgeClass = 'text-emerald-700 bg-emerald-50 border-emerald-200';
-            badgeText = 'RENEWED';
+          if (isExpired) {
+            badgeClass = 'text-red-700 bg-red-50 border-red-200';
+            badgeText = 'EXPIRED';
+          } else if (isPartial) {
+            badgeClass = 'text-amber-700 bg-amber-50 border-amber-200';
+            badgeText = 'UPCOMING';
           } else if (
-          
             row.badgeText === 'NOT PAID' ||
             (row.isUnpaid && (!row.renewalHistory || row.renewalHistory.length === 0))
           ) {
             badgeClass = 'text-slate-700 bg-slate-100 border-slate-300';
             badgeText = row.badgeText || 'NOT PAID';
-          } else if (
-            row.badgeText === 'EXPIRED' ||
-            row.renewalStatus === 'not renewed' ||
-            row.renewalStatus === 'not_renewal' ||
-            row.isExpired ||
-            checkIsExpired(row.endDate)
-          ) {
-            badgeClass = 'text-red-700 bg-red-50 border-red-200';
-            badgeText = 'EXPIRED';
           }
 
           return (
@@ -308,9 +338,18 @@ export const Renewal = () => {
               >
                 {badgeText}
               </span>
-              <span className="text-sm font-bold text-gray-900 tracking-tight">
-                {formattedDate}
-              </span>
+              <div className="text-xs leading-snug space-y-0.5">
+                <div className="text-gray-700">
+                  <span className="text-gray-400 font-medium">Start: </span>
+                  <span className="font-bold text-gray-900">{formattedStart}</span>
+                </div>
+                <div className="text-gray-700">
+                  <span className="text-gray-400 font-medium">End: </span>
+                  <span className={`font-bold ${isExpired ? 'text-red-600' : 'text-gray-900'}`}>
+                    {formattedEnd}
+                  </span>
+                </div>
+              </div>
             </div>
           );
         },

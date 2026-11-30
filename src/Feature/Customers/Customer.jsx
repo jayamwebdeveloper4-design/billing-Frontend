@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserPlus, Pencil, Trash2, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { UserPlus, Sparkles, Pencil, Trash2, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../UI/Components/Button';
 import SearchBar from '../../UI/Components/SearchBar';
 import Table from '../../UI/Components/Table';
 import Header from '../../UI/LayoutComponents/Header';
+import AiDataImportModal from './Aidata/AiDataImportModal';
 import {
   useGetCustomersQuery,
   useDeleteCustomerMutation,
@@ -17,8 +18,9 @@ export const Customer = () => {
   const [page, setPage] = useState(1);
   const limit = 20;
 
-  // Delete confirmation state
+  // Delete confirmation & AI import modal state
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isAiImportOpen, setIsAiImportOpen] = useState(false);
 
   // RTK Query Hooks
   const { data, isLoading, isFetching } = useGetCustomersQuery({
@@ -145,13 +147,23 @@ export const Customer = () => {
         title="Customer Management"
         subtitle="Manage your subscriber base and track payments."
         action={
-          <Button
-            icon={UserPlus}
-            onClick={handleOpenCreate}
-            className="rounded-xl px-5 py-2.5 font-semibold"
-          >
-            Customer
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              icon={Sparkles}
+              onClick={() => setIsAiImportOpen(true)}
+              className="rounded-xl px-4 py-2.5 font-semibold"
+            >
+              AI Data Add
+            </Button>
+            <Button
+              icon={UserPlus}
+              onClick={handleOpenCreate}
+              className="rounded-xl px-5 py-2.5 font-semibold"
+            >
+              Customer
+            </Button>
+          </div>
         }
       />
 
@@ -240,6 +252,11 @@ export const Customer = () => {
           </div>
         </div>
       )}
+      {/* AI Data Import Modal */}
+      <AiDataImportModal
+        isOpen={isAiImportOpen}
+        onClose={() => setIsAiImportOpen(false)}
+      />
     </div>
   );
 };

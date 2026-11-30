@@ -37,6 +37,8 @@ export const baseApi = createApi({
     'AdminProfile',
     'Revenue',
     'Report',
+    'AiDataDraft',
+    'Dashboard',
   ],
   endpoints: () => ({}),
 });

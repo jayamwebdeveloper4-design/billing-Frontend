@@ -22,6 +22,7 @@ import {
   useGetOrderByIdQuery,
   useCreateOrderMutation,
   useUpdateOrderMutation,
+  useModifyOrderMutation,
   useRecordOrderPaymentMutation,
 } from '../../Redux/Oreder';
 
@@ -46,6 +47,7 @@ export const NewOder = () => {
   // Order Mutations
   const [createOrderMutation] = useCreateOrderMutation();
   const [updateOrderMutation] = useUpdateOrderMutation();
+  const [modifyOrderMutation] = useModifyOrderMutation();
   const [recordOrderPaymentMutation] = useRecordOrderPaymentMutation();
 
   const [effectiveCustomer, setEffectiveCustomer] = useState(null);
@@ -112,6 +114,13 @@ export const NewOder = () => {
       deactiveDate: p.deactiveDate || '',
       deactiveYear: p.deactiveYear || '',
       paymentHistory: Array.isArray(p.paymentHistory) ? p.paymentHistory : [],
+      modificationHistory: Array.isArray(p.modificationHistory) ? p.modificationHistory : [],
+      originalProduct: p.product || '',
+      originalVariant: p.variant || '',
+      originalPrice: Number(p.price) || 0,
+      originalQuantity: Number(p.quantity) || 1,
+      originalDeactive: !!p.deactive,
+      modificationReason: '',
     }));
     setServices(mappedServices);
   }, [loadedOrder, isEditMode, todayStr]);
@@ -173,6 +182,25 @@ export const NewOder = () => {
           deactiveYear: nowDeactive ? (item.deactiveDate || todayStr).split('-')[0] : '',
         };
       })
+    );
+  };
+
+  // Inline modification reason update from table
+  const handleReasonChange = (idx, reasonVal) => {
+    setServices((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, modificationReason: reasonVal } : item))
+    );
+  };
+
+  // Helper: check if a saved service in edit mode was modified
+  const isServiceModified = (s) => {
+    if (!isEditMode || !s?._id) return false;
+    return (
+      Number(s.price) !== Number(s.originalPrice) ||
+      Number(s.quantity || 1) !== Number(s.originalQuantity || 1) ||
+      s.product !== s.originalProduct ||
+      s.variant !== s.originalVariant ||
+      !!s.deactive !== !!s.originalDeactive
     );
   };
 
@@ -238,8 +266,51 @@ export const NewOder = () => {
       };
 
       if (isEditMode) {
-        await updateOrderMutation({ id: orderId, ...payload }).unwrap();
-        toast.success('Order updated successfully!');
+        const modifiedServices = services.filter(isServiceModified);
+
+        if (modifiedServices.length > 0) {
+          const missingReason = modifiedServices.find(
+            (s) => !s.modificationReason || !s.modificationReason.trim()
+          );
+          if (missingReason) {
+            toast.error(`Modification reason is required for "${missingReason.product}"`);
+            setIsSubmitting(false);
+            return;
+          }
+
+          const modifications = modifiedServices.map((s) => ({
+            customerProductId: s._id,
+            product: s.product,
+            variant: s.variant,
+            price: Number(s.price) || 0,
+            costPrice: Number(s.costPrice) || 0,
+            quantity: Number(s.quantity) || 1,
+            productType: s.productType || (s.validationEnabled !== false ? 'Renewal' : 'OneTime'),
+            billingCycle: s.billingCycle || 'yearly',
+            cycleCount: Number(s.cycleCount) || 1,
+            startDate: s.startDate || startDate,
+            endDate: s.endDate || startDate,
+            validationEnabled: s.validationEnabled !== false,
+            oneTimePayment: !!s.oneTimePayment,
+            deactive: !!s.deactive,
+            deactiveDate: s.deactiveDate || '',
+            deactiveYear: s.deactiveYear || '',
+            reason: s.modificationReason.trim(),
+          }));
+
+          await modifyOrderMutation({
+            id: orderId,
+            orderDate: startDate,
+            startDate,
+            endDate: services[0]?.endDate || startDate,
+            domainUrl: domainUrl.trim(),
+            modifications,
+          }).unwrap();
+          toast.success('Order modified and audit log recorded!');
+        } else {
+          await updateOrderMutation({ id: orderId, ...payload }).unwrap();
+          toast.success('Order updated successfully!');
+        }
         navigate(-1);
       } else {
         const res = await createOrderMutation(payload).unwrap();
@@ -404,6 +475,30 @@ export const NewOder = () => {
                           </span>
                         )}
                       </div>
+                      {isServiceModified(item) && (
+                        <div className="mt-2 flex flex-col items-start gap-1.5 min-w-[220px]">
+                          <span
+                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
+                              (Number(item.price) || 0) * (Number(item.quantity) || 1) >
+                              (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-amber-50 text-amber-800 border border-amber-200'
+                            }`}
+                          >
+                            {(Number(item.price) || 0) * (Number(item.quantity) || 1) >
+                            (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
+                              ? 'Upgrade'
+                              : 'Downgrade (Next Cycle)'}
+                          </span>
+                          <input
+                            type="text"
+                            placeholder="Reason for change (required)..."
+                            value={item.modificationReason || ''}
+                            onChange={(e) => handleReasonChange(idx, e.target.value)}
+                            className="block w-full min-w-[220px] max-w-xs h-8 px-2.5 text-xs font-medium text-gray-900 bg-[#f8f9fb] border border-[#c3c6d6] rounded-md focus:bg-white focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]/20 outline-none"
+                          />
+                        </div>
+                      )}
                     </td>
 
                     {/* Variant */}
@@ -537,6 +632,7 @@ export const NewOder = () => {
         orderStartDate={startDate}
         onAddService={handleSaveService}
         editingService={editingIndex !== null ? services[editingIndex] : null}
+        isEditOrderMode={isEditMode}
       />
 
       {/* Payment Management Modal */}

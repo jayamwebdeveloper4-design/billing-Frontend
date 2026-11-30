@@ -92,7 +92,11 @@ export const RevenueInsightsGrid = ({
                 Math.round(((Number(p.totalSales) || 0) / maxProductSales) * 100)
               );
               return (
-                <div key={p.productName + idx} className="space-y-1">
+                <div
+                  key={p.productName + idx}
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className="space-y-1 animate-row-enter"
+                >
                   <div className="flex items-center justify-between text-xs gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="font-medium text-slate-800 truncate">
@@ -108,8 +112,8 @@ export const RevenueInsightsGrid = ({
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-blue-600 rounded-full transition-all duration-500"
-                      style={{ width: `${widthPct}%` }}
+                      className="h-full bg-blue-600 rounded-full animate-bar-grow-x transition-all duration-500"
+                      style={{ width: `${widthPct}%`, animationDelay: `${idx * 45 + 70}ms` }}
                     />
                   </div>
                 </div>
@@ -151,7 +155,11 @@ export const RevenueInsightsGrid = ({
               const pendShare = Math.max(0, 100 - recShare);
 
               return (
-                <div key={(c.customerId || c.customerName) + idx} className="space-y-1">
+                <div
+                  key={(c.customerId || c.customerName) + idx}
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className="space-y-1 animate-row-enter"
+                >
                   <div className="flex items-center justify-between text-xs gap-2">
                     <span className="font-medium text-slate-800 truncate">
                       {c.customerName}
@@ -169,8 +177,8 @@ export const RevenueInsightsGrid = ({
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full flex rounded-full overflow-hidden transition-all duration-500"
-                      style={{ width: `${barScale}%` }}
+                      className="h-full flex rounded-full overflow-hidden animate-bar-grow-x transition-all duration-500"
+                      style={{ width: `${barScale}%`, animationDelay: `${idx * 45 + 70}ms` }}
                     >
                       <div
                         className="h-full bg-emerald-500"
@@ -219,7 +227,7 @@ export const RevenueInsightsGrid = ({
         <div className="flex-1 flex flex-col items-center justify-between gap-4">
           {/* SVG Donut */}
           <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 130 130">
+            <svg className="w-full h-full -rotate-90 animate-ring-pop" viewBox="0 0 130 130">
               <circle
                 cx="65"
                 cy="65"

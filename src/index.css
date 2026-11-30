@@ -72,6 +72,69 @@ textarea {
   animation: rowFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes chartBarGrowY {
+  from {
+    opacity: 0.4;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chartBarGrowX {
+  from {
+    opacity: 0.4;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes chartLineDraw {
+  from {
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chartRingPop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-bar-grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: chartBarGrowY 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-bar-grow-x {
+  transform-origin: left center;
+  animation: chartBarGrowX 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-line-draw {
+  stroke-dasharray: 1600;
+  animation: chartLineDraw 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ring-pop {
+  transform-origin: center;
+  animation: chartRingPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Automatic smooth pop-in for modal dialogs */
 .fixed.inset-0 > div:not(.fixed) {
   animation: modalFadePop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -84,6 +147,10 @@ textarea {
   .animate-page-enter,
   .animate-modal-enter,
   .animate-row-enter,
+  .animate-bar-grow-y,
+  .animate-bar-grow-x,
+  .animate-line-draw,
+  .animate-ring-pop,
   .fixed.inset-0 > div:not(.fixed) {
     animation: none !important;
   }

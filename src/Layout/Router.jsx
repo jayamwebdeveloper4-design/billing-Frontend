@@ -13,7 +13,8 @@ import Profile from '../Feature/Profile/Profile';
 
 // Lazy-loaded pages
 const Login = lazy(() => import('../pages/login'));
-const Dashboard = lazy(() => import('../pages/dashboard'));
+// const Dashboard = lazy(() => import('../pages/dashboard'));
+const Dashboard = lazy(() => import('../Feature/DashBoard/Dashboard'));
 const Product = lazy(() => import('../Feature/Product/Product'));
 const NewCustomerOrder = lazy(() => import('../Feature/CustomerProduct/NewOder'));
 const RevenueManagement = lazy(() => import('../Feature/Revenues/Revenue'));
@@ -43,6 +44,7 @@ const AppRouter = () => {
 
         {/* Protected Routes with Layout */}
         <Route element={isAuthenticated ? <Layout /> : <Navigate to="/login" replace />}>
+          {/* <Route path="/dashboard" element={<Dashboard />} /> */}
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/products" element={<Product />} />
           <Route path="/products/add" element={<Product />} />
