@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -10,6 +10,7 @@ import {
   CreditCard,
   Loader2,
   History,
+  ChevronDown,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
@@ -33,6 +34,26 @@ export const ServiceTab = ({ customer }) => {
   const [selectedOrderForPayment, setSelectedOrderForPayment] = useState(null);
   const [isAddProjectOpen, setIsAddProjectOpen] = useState(false);
   const [isOldOrderOpen, setIsOldOrderOpen] = useState(false);
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const addMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!isAddMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target)) {
+        setIsAddMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsAddMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAddMenuOpen]);
 
   // RTK Mutations
   const [recordOrderPayment] = useRecordOrderPaymentMutation();
@@ -392,28 +413,60 @@ export const ServiceTab = ({ customer }) => {
           List of Services
         </h3>
 
-        <div className="flex items-center gap-2">
+        <div className="relative" ref={addMenuRef}>
           <Button
-            onClick={() => setIsOldOrderOpen(true)}
+            onClick={() => setIsAddMenuOpen((prev) => !prev)}
             size="sm"
-            variant="outline"
-            icon={History}
-            className="font-bold border-amber-200 text-amber-700 hover:bg-amber-50"
+            icon={Plus}
+            className="font-bold"
           >
-            Old Order
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span>Add</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-150 ${
+                  isAddMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </span>
           </Button>
-          <Button
-            onClick={() => setIsAddProjectOpen(true)}
-            size="sm"
-            variant="outline"
-            icon={FolderPlus}
-            className="font-bold border-blue-200 text-[#0052cc] hover:bg-blue-50"
-          >
-            Add Project
-          </Button>
-          <Button onClick={handleNewService} size="sm" icon={Plus} className="font-bold">
-            New Service
-          </Button>
+
+          {isAddMenuOpen && (
+            <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-50">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddMenuOpen(false);
+                  setIsOldOrderOpen(true);
+                }}
+                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-2.5 transition-colors cursor-pointer"
+              >
+                <History className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>Add Old Orders</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddMenuOpen(false);
+                  handleNewService();
+                }}
+                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0052cc] flex items-center gap-2.5 transition-colors cursor-pointer"
+              >
+                <Plus className="w-4 h-4 text-[#0052cc] shrink-0" />
+                <span>Add New Orders</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAddMenuOpen(false);
+                  setIsAddProjectOpen(true);
+                }}
+                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0052cc] flex items-center gap-2.5 transition-colors cursor-pointer"
+              >
+                <FolderPlus className="w-4 h-4 text-[#0052cc] shrink-0" />
+                <span>Add To Project</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

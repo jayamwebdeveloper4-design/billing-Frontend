@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Folder,
   Plus,
@@ -71,10 +71,37 @@ export const Product = () => {
     if (!selectedCategory || !selectedSubCategoryId) return null;
     return (
       selectedCategory.subCategories?.find(
-        (sc) => (sc._id || sc.id) === selectedSubCategoryId
+        (sc) => (sc._id || sc.id || sc.name) === selectedSubCategoryId
       ) || null
     );
   }, [selectedCategory, selectedSubCategoryId]);
+
+  // Effective navigation level so the UI never renders a blank state when selection is missing
+  const activeLevel = useMemo(() => {
+    if (navigationLevel === 'plans' && selectedCategory && selectedSubCategory) {
+      return 'plans';
+    }
+    if (
+      (navigationLevel === 'plans' || navigationLevel === 'subcategories') &&
+      selectedCategory
+    ) {
+      return 'subcategories';
+    }
+    return 'categories';
+  }, [navigationLevel, selectedCategory, selectedSubCategory]);
+
+  // Keep state in sync if a selected category/sub-category disappears after a refetch
+  useEffect(() => {
+    if (isLoading || isFetching) return;
+    if (navigationLevel === 'plans' && !selectedSubCategory) {
+      setSelectedSubCategoryId(null);
+      setNavigationLevel(selectedCategory ? 'subcategories' : 'categories');
+    } else if (navigationLevel === 'subcategories' && !selectedCategory) {
+      setSelectedCategoryId(null);
+      setSelectedSubCategoryId(null);
+      setNavigationLevel('categories');
+    }
+  }, [isLoading, isFetching, navigationLevel, selectedCategory, selectedSubCategory]);
 
   // Filter Categories
   const filteredCategories = useMemo(() => {
@@ -164,7 +191,9 @@ export const Product = () => {
   };
 
   const handleDrillToPlans = (subCategory) => {
-    setSelectedSubCategoryId(subCategory._id || subCategory.id);
+    const subKey = subCategory?._id || subCategory?.id || subCategory?.name;
+    if (!subKey) return;
+    setSelectedSubCategoryId(subKey);
     setNavigationLevel('plans');
   };
 
@@ -179,14 +208,14 @@ export const Product = () => {
           setSelectedSubCategoryId(null);
         }}
         className={`hover:text-blue-600 transition-colors flex items-center gap-1 cursor-pointer ${
-          navigationLevel === 'categories' ? 'text-blue-700 font-bold' : ''
+          activeLevel === 'categories' ? 'text-blue-700 font-bold' : ''
         }`}
       >
         <Folder className="w-4 h-4 text-blue-600" />
         Categories Catalog
       </button>
 
-      {(navigationLevel === 'subcategories' || navigationLevel === 'plans') && selectedCategory && (
+      {(activeLevel === 'subcategories' || activeLevel === 'plans') && selectedCategory && (
         <>
           <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
           <button
@@ -196,7 +225,7 @@ export const Product = () => {
               setSelectedSubCategoryId(null);
             }}
             className={`hover:text-blue-600 transition-colors flex items-center gap-1 cursor-pointer ${
-              navigationLevel === 'subcategories' ? 'text-blue-700 font-bold' : ''
+              activeLevel === 'subcategories' ? 'text-blue-700 font-bold' : ''
             }`}
           >
             <FolderTree className="w-4 h-4 text-indigo-600" />
@@ -205,7 +234,7 @@ export const Product = () => {
         </>
       )}
 
-      {navigationLevel === 'plans' && selectedSubCategory && (
+      {activeLevel === 'plans' && selectedSubCategory && (
         <>
           <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
           <span className="text-blue-700 font-bold flex items-center gap-1">
@@ -325,7 +354,7 @@ export const Product = () => {
       <Breadcrumbs />
 
       {/* LEVEL 1: CATEGORIES VIEW */}
-      {navigationLevel === 'categories' && (
+      {activeLevel === 'categories' && (
         <div className="space-y-5 animate-in fade-in duration-200">
           <Header
             title="Products & Services Catalog"
@@ -365,7 +394,7 @@ export const Product = () => {
       )}
 
       {/* LEVEL 2: SUB-CATEGORIES VIEW */}
-      {navigationLevel === 'subcategories' && selectedCategory && (
+      {activeLevel === 'subcategories' && selectedCategory && (
         <SubCatagary
           category={selectedCategory}
           onBack={() => setNavigationLevel('categories')}
@@ -374,7 +403,7 @@ export const Product = () => {
       )}
 
       {/* LEVEL 3: PLANS VIEW */}
-      {navigationLevel === 'plans' && selectedCategory && selectedSubCategory && (
+      {activeLevel === 'plans' && selectedCategory && selectedSubCategory && (
         <Manageplan
           category={selectedCategory}
           subCategory={selectedSubCategory}
