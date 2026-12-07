@@ -11,8 +11,10 @@ import {
   Phone,
   Mail,
   Calendar,
+  Plus,
 } from "lucide-react";
 import { useLazyGetProjectTimesheetQuery } from "../../../Redux/Project";
+import { useAddMonthlySalaryExpenseMutation } from "../../../Redux/Expense";
 import Table from "../../../UI/Components/Table";
 import Button from "../../../UI/Components/Button";
 import SearchBar from "../../../UI/Components/SearchBar";
@@ -62,6 +64,8 @@ const getCurrentMonthYear = () => {
 export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
   const navigate = useNavigate();
   const [triggerGetProjectTimesheet] = useLazyGetProjectTimesheetQuery();
+  const [addMonthlySalaryExpense, { isLoading: isAddingSalaryExpense }] =
+    useAddMonthlySalaryExpenseMutation();
   const [rows, setRows] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -167,7 +171,32 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
     setActiveDateFilters(currentPeriod);
   };
 
+  const handleAddSalaryExpense = async () => {
+    if (!activeDateFilters.month || !activeDateFilters.year) {
+      toast.error("Select a month and year first.");
+      return;
+    }
+    try {
+      const result = await addMonthlySalaryExpense({
+        month: activeDateFilters.month,
+        year: activeDateFilters.year,
+      }).unwrap();
+      const totalLabel = formatCurrency(result?.expense?.amount);
+      const verb = result?.status === "updated" ? "Updated" : "Added";
+      toast.success(`${verb} ${totalLabel} total salary in Expenses.`);
+    } catch (error) {
+      toast.error(
+        error?.data?.message || error?.message || "Failed to add salary expense."
+      );
+    }
+  };
+
   const currentPeriod = getCurrentMonthYear();
+  const isPastMonth =
+    Number(activeDateFilters.year) < Number(currentPeriod.year) ||
+    (Number(activeDateFilters.year) === Number(currentPeriod.year) &&
+      Number(activeDateFilters.month) < Number(currentPeriod.month));
+  const salaryAmountColorClass = isPastMonth ? "text-green-600" : "text-orange-600";
   const isCurrentPeriodSelected =
     dateFilters.month === currentPeriod.month &&
     dateFilters.year === currentPeriod.year &&
@@ -185,16 +214,18 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
     {
       key: "employee",
       label: "Employee",
+      headerClassName: "!pl-5 !pr-3",
+      cellClassName: "!pl-5 !pr-3",
       render: (row) => (
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm shrink-0">
             <Users className="w-5 h-5 text-blue-600" />
           </div>
-          <div>
-            <span className="font-semibold text-gray-900 text-sm block">
+          <div className="min-w-0">
+            <span className="font-semibold text-gray-900 text-sm block whitespace-nowrap">
               {row.name || "Unnamed Employee"}
             </span>
-            <span className="text-[11px] font-normal text-gray-500">
+            <span className="text-[11px] font-normal text-gray-500 whitespace-nowrap block">
               Joined {formatDate(row.joiningDate)}
             </span>
           </div>
@@ -204,15 +235,17 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
     {
       key: "contact",
       label: "Contact",
+      headerClassName: "!px-3",
+      cellClassName: "!px-3",
       render: (row) => (
         <div className="space-y-0.5 text-xs text-gray-600">
           <div className="flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5 text-gray-400" />
-            <span>{row.email || "—"}</span>
+            <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <span className="break-all">{row.email || "—"}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 text-gray-400" />
-            <span>
+            <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+            <span className="whitespace-nowrap">
               {Array.isArray(row.phone)
                 ? row.phone.join(", ")
                 : row.phone || "—"}
@@ -225,6 +258,8 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
       key: "workDays",
       label: "Work Days",
       align: "right",
+      headerClassName: "!px-3",
+      cellClassName: "!px-3 whitespace-nowrap",
       render: (row) => (
         <span className="font-semibold text-gray-800 text-xs">
           {row.workDays} days
@@ -235,6 +270,8 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
       key: "hours",
       label: "Total Hours",
       align: "right",
+      headerClassName: "!px-3",
+      cellClassName: "!px-3 whitespace-nowrap",
       render: (row) => (
         <span className="font-semibold text-gray-800 text-xs">
           {Number(row.totalHours || 0).toFixed(2)} hrs
@@ -242,9 +279,27 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
       ),
     },
     {
+      key: "amount",
+      label: "Amount (₹)",
+      align: "right",
+      headerClassName: "!px-3",
+      cellClassName: "!px-3 whitespace-nowrap",
+      render: (row) => (
+        <span
+          className={`font-semibold text-sm tabular-nums ${
+            row.salaryAmount == null ? "text-gray-400" : salaryAmountColorClass
+          }`}
+        >
+          {row.salaryAmount == null ? "—" : formatCurrency(row.salaryAmount)}
+        </span>
+      ),
+    },
+    {
       key: "salary",
       label: "Salary",
       align: "right",
+      headerClassName: "!px-3",
+      cellClassName: "!px-3 whitespace-nowrap",
       render: (row) => (
         <span className="font-semibold text-gray-900 text-sm tabular-nums">
           {formatCurrency(row.salary)}
@@ -255,6 +310,8 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
       key: "actions",
       label: "Actions",
       align: "right",
+      headerClassName: "!pl-3 !pr-5",
+      cellClassName: "!pl-3 !pr-5 whitespace-nowrap",
       render: (row) => (
         <Button
           variant="outline"
@@ -284,7 +341,20 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
               {row.projectName || "Unnamed Project"}
             </span>
             <span className="text-[11px] font-normal text-gray-500 tabular-nums">
-              Budget: {row.budget?.currency || "₹"} {row.budget?.amount ?? "—"}
+              {(() => {
+                const rawAmount =
+                  row.budget && typeof row.budget === "object"
+                    ? row.budget.amount
+                    : row.budget;
+                const hasAmount =
+                  rawAmount !== "" &&
+                  rawAmount !== null &&
+                  rawAmount !== undefined &&
+                  Number.isFinite(Number(rawAmount));
+                return `Budget: ${row.budget?.currency || "₹"} ${
+                  hasAmount ? Number(rawAmount).toLocaleString("en-IN") : "—"
+                }`;
+              })()}
             </span>
           </div>
         </div>
@@ -296,7 +366,7 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
       render: (row) => (
         <div className="space-y-0.5 text-xs text-gray-700">
           <div className="font-semibold">{row.customerName || "—"}</div>
-          <div className="text-gray-500">{row.serviceName || "—"}</div>
+          <div className="text-gray-500">{row.serviceName || row.projectType || "—"}</div>
           {formatContact(row.customerPhone) && (
             <div className="text-[11px] text-gray-400">
               Phone: {formatContact(row.customerPhone)}
@@ -385,7 +455,22 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
           className="max-w-md w-full"
         />
 
-        <form onSubmit={applyDateFilters} className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {view === "employees" && (
+            <Button
+              variant="primary"
+              size="sm"
+              type="button"
+              icon={Plus}
+              onClick={handleAddSalaryExpense}
+              loading={isAddingSalaryExpense}
+              disabled={isLoading || isAddingSalaryExpense}
+            >
+              Add Salary Expense
+            </Button>
+          )}
+
+          <form onSubmit={applyDateFilters} className="flex flex-wrap items-center gap-2.5">
           <div className="w-36">
             <select
               value={dateFilters.month}
@@ -437,6 +522,7 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
             Clear
           </Button>
         </form>
+        </div>
       </div>
 
       {loadError && (

@@ -73,6 +73,56 @@ export const expenseApi = baseApi.injectEndpoints({
         { type: 'Expense', id: 'LIST' },
       ],
     }),
+
+    // GET /api/expenses/categories
+    getExpenseCategories: builder.query({
+      query: () => ({
+        url: '/expenses/categories',
+        method: 'GET',
+      }),
+      providesTags: [{ type: 'Expense', id: 'CATEGORIES' }],
+    }),
+
+    // POST /api/expenses/categories
+    createExpenseCategory: builder.mutation({
+      query: ({ name }) => ({
+        url: '/expenses/categories',
+        method: 'POST',
+        body: { name },
+      }),
+      invalidatesTags: [{ type: 'Expense', id: 'CATEGORIES' }],
+    }),
+
+    // DELETE /api/expenses/categories/:id
+    deleteExpenseCategory: builder.mutation({
+      query: (id) => ({
+        url: `/expenses/categories/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [{ type: 'Expense', id: 'CATEGORIES' }],
+    }),
+
+    // POST /api/expenses/salary-summary
+    addMonthlySalaryExpense: builder.mutation({
+      query: ({ month, year }) => ({
+        url: '/expenses/salary-summary',
+        method: 'POST',
+        body: { month, year },
+      }),
+      invalidatesTags: [{ type: 'Expense', id: 'LIST' }],
+    }),
+
+    // DELETE /api/expenses/:id
+    deleteExpense: builder.mutation({
+      query: (id) => ({
+        url: `/expenses/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, id) => [
+        { type: 'Expense', id },
+        { type: 'Expense', id: 'LIST' },
+      ],
+    }),
   }),
   overrideExisting: true,
 });
@@ -89,6 +139,11 @@ export const getExpenseReceiptUrl = (receiptPath) => {
 export const {
   useGetExpensesQuery,
   useLazyGetExpensesQuery,
+  useGetExpenseCategoriesQuery,
+  useCreateExpenseCategoryMutation,
+  useDeleteExpenseCategoryMutation,
   useCreateExpenseMutation,
+  useAddMonthlySalaryExpenseMutation,
   useUpdateExpenseMutation,
+  useDeleteExpenseMutation,
 } = expenseApi;

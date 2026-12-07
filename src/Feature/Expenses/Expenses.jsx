@@ -1,14 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Plus, RotateCcw, Filter } from "lucide-react";
+import { Plus, RotateCcw, Filter, AlertCircle } from "lucide-react";
 import {
   useLazyGetExpensesQuery,
+  useGetExpenseCategoriesQuery,
+  useCreateExpenseCategoryMutation,
+  useDeleteExpenseCategoryMutation,
   useCreateExpenseMutation,
   useUpdateExpenseMutation,
+  useDeleteExpenseMutation,
 } from "../../Redux/Expense";
-import { expenseCategories } from "./expenseCategories";
 import AddExpenses from "./components/addExpenses";
+import AddCategories from "./components/AddCategories";
 import ExpensesTable from "./components/ExpensesTable";
 import ProjectTimesheets from "./components/ProjectTimesheets";
 import Header from "../../UI/LayoutComponents/Header";
@@ -37,10 +41,10 @@ const monthOptions = Array.from({ length: 12 }, (_, index) => ({
   ),
 }));
 
-const createEmptyExpenseForm = () => ({
+const createEmptyExpenseForm = (defaultCategory = "") => ({
   name: "",
   amount: "",
-  category: expenseCategories[0],
+  category: defaultCategory,
   date: getTodayDate(),
   receipt: null,
   paymentStatus: "pending",
@@ -49,14 +53,20 @@ const createEmptyExpenseForm = () => ({
 export const Expenses = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [triggerGetExpenses] = useLazyGetExpensesQuery();
+  const { data: categoriesData } = useGetExpenseCategoriesQuery();
+  const [createExpenseCategory, { isLoading: isCreatingCategory }] =
+    useCreateExpenseCategoryMutation();
+  const [deleteExpenseCategory] = useDeleteExpenseCategoryMutation();
   const [createExpenseMutation] = useCreateExpenseMutation();
   const [updateExpenseMutation] = useUpdateExpenseMutation();
+  const [deleteExpenseMutation] = useDeleteExpenseMutation();
   const requestedView = searchParams.get("view");
   const activeView =
     requestedView === "employees" || requestedView === "projects"
       ? requestedView
       : "expenses";
   const [expenseList, setExpenseList] = useState([]);
+  const [tableCategories, setTableCategories] = useState([]);
   const [summary, setSummary] = useState(null);
   const [nextCursor, setNextCursor] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -64,18 +74,18 @@ export const Expenses = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [deletingCategoryId, setDeletingCategoryId] = useState(null);
   const [editingExpense, setEditingExpense] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterValues, setFilterValues] = useState(() => ({
     category: "",
-    ...getCurrentMonthYear(),
+    month: "",
+    year: getCurrentMonthYear().year,
   }));
-  const [activeFilters, setActiveFilters] = useState(() => {
-    const period = getCurrentMonthYear();
-    return {
-      month: `${period.year}-${period.month.padStart(2, "0")}`,
-    };
-  });
+  const [activeFilters, setActiveFilters] = useState({});
   const [formData, setFormData] = useState(createEmptyExpenseForm);
 
   const closeAddModal = useCallback(() => {
@@ -115,6 +125,19 @@ export const Expenses = () => {
     loadExpenses();
     return () => controller.abort();
   }, [activeFilters, activeView]);
+
+  useEffect(() => {
+    const presentCategories = [
+      ...new Set(expenseList.map((item) => item?.category).filter(Boolean)),
+    ];
+    if (!activeFilters.category) {
+      setTableCategories(presentCategories);
+    } else if (presentCategories.length > 0) {
+      setTableCategories((prev) => [
+        ...new Set([...prev, ...presentCategories]),
+      ]);
+    }
+  }, [expenseList, activeFilters.category]);
 
   const handleLoadMore = async () => {
     if (!nextCursor || isLoadingMore) return;
@@ -190,6 +213,10 @@ export const Expenses = () => {
 
   const handleApplyFilters = (event) => {
     event.preventDefault();
+    if (filterValues.month && !filterValues.year) {
+      toast.error("Select a year for the chosen month.");
+      return;
+    }
     const nextFilters = {};
     if (filterValues.category) nextFilters.category = filterValues.category;
     if (filterValues.month && filterValues.year) {
@@ -202,12 +229,10 @@ export const Expenses = () => {
     const period = getCurrentMonthYear();
     setFilterValues({
       category: "",
-      month: period.month,
+      month: "",
       year: period.year,
     });
-    setActiveFilters({
-      month: `${period.year}-${period.month.padStart(2, "0")}`,
-    });
+    setActiveFilters({});
   };
 
   const handleEditExpense = (expense) => {
@@ -225,17 +250,68 @@ export const Expenses = () => {
 
   const handleOpenAddModal = () => {
     setEditingExpense(null);
-    setFormData(createEmptyExpenseForm());
+    setFormData(createEmptyExpenseForm(allCategories[0] || ""));
     setIsAddModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await deleteExpenseMutation(deleteTarget.id).unwrap();
+      setExpenseList((current) => current.filter((item) => item.id !== deleteTarget.id));
+      toast.success("Expense deleted successfully.");
+      setDeleteTarget(null);
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message || "Failed to delete expense.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const customCategoryList = categoriesData?.customCategories || [];
+  const allCategories = categoriesData?.categories || [];
+
+  const handleAddCategory = async (name) => {
+    try {
+      await createExpenseCategory({ name }).unwrap();
+      toast.success(`Category "${name}" added.`);
+      return true;
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message || "Failed to add category.");
+      return false;
+    }
+  };
+
+  const handleDeleteCategory = async (category) => {
+    setDeletingCategoryId(category.id);
+    try {
+      await deleteExpenseCategory(category.id).unwrap();
+      if (filterValues.category === category.name) {
+        setFilterValues((curr) => ({ ...curr, category: "" }));
+      }
+      if (activeFilters.category === category.name) {
+        setActiveFilters((curr) => {
+          const next = { ...curr };
+          delete next.category;
+          return next;
+        });
+      }
+      toast.success(`Category "${category.name}" deleted.`);
+    } catch (error) {
+      toast.error(error?.data?.message || error?.message || "Failed to delete category.");
+    } finally {
+      setDeletingCategoryId(null);
+    }
   };
 
   const currentPeriod = getCurrentMonthYear();
   const isDefaultFilter =
     !filterValues.category &&
-    filterValues.month === currentPeriod.month &&
+    !filterValues.month &&
     filterValues.year === currentPeriod.year &&
     !activeFilters.category &&
-    activeFilters.month === `${currentPeriod.year}-${currentPeriod.month.padStart(2, "0")}`;
+    !activeFilters.month;
 
   return (
     <div className="max-w-[1440px] mx-auto space-y-6">
@@ -275,14 +351,24 @@ export const Expenses = () => {
             title="Business Expenses"
             subtitle="Track, filter, and review operating expenses and vendor payments."
             action={
-              <Button
-                variant="primary"
-                size="md"
-                icon={Plus}
-                onClick={handleOpenAddModal}
-              >
-                Add Expense
-              </Button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  variant="outline"
+                  size="md"
+                  icon={Plus}
+                  onClick={() => setIsCategoryModalOpen(true)}
+                >
+                  Add Category
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  icon={Plus}
+                  onClick={handleOpenAddModal}
+                >
+                  Add Expense
+                </Button>
+              </div>
             }
           />
 
@@ -308,7 +394,7 @@ export const Expenses = () => {
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 >
                   <option value="">All Categories</option>
-                  {expenseCategories.map((category) => (
+                  {tableCategories.map((category) => (
                     <option key={category} value={category}>
                       {category}
                     </option>
@@ -324,6 +410,7 @@ export const Expenses = () => {
                   }
                   className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 >
+                  <option value="">All Months</option>
                   {monthOptions.map((month) => (
                     <option key={month.value} value={month.value}>
                       {month.label}
@@ -374,11 +461,23 @@ export const Expenses = () => {
             <AddExpenses
               formData={formData}
               setFormData={setFormData}
-              categories={expenseCategories}
+              categories={allCategories}
               onSubmit={handleSubmit}
               onClose={closeAddModal}
               isSubmitting={isSubmitting}
               isEditing={Boolean(editingExpense)}
+            />
+          )}
+
+          {/* Manage Expense Categories Modal */}
+          {isCategoryModalOpen && (
+            <AddCategories
+              customCategories={customCategoryList}
+              onAddCategory={handleAddCategory}
+              onDeleteCategory={handleDeleteCategory}
+              onClose={() => setIsCategoryModalOpen(false)}
+              isSubmitting={isCreatingCategory}
+              deletingCategoryId={deletingCategoryId}
             />
           )}
 
@@ -391,8 +490,45 @@ export const Expenses = () => {
             isLoadingMore={isLoadingMore}
             onLoadMore={handleLoadMore}
             onEdit={handleEditExpense}
+            onDelete={setDeleteTarget}
             searchTerm={searchTerm}
           />
+
+          {/* Delete Confirmation Modal */}
+          {deleteTarget && (
+            <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]">
+              <div className="relative w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-gray-200 p-6 space-y-4 text-center">
+                <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                  <AlertCircle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">Delete Expense?</h3>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Are you sure you want to delete{" "}
+                    <strong className="text-gray-800">{deleteTarget.name}</strong>?
+                  </p>
+                </div>
+                <div className="flex items-center justify-center gap-3 pt-2">
+                  <Button
+                    variant="outline"
+                    size="md"
+                    onClick={() => setDeleteTarget(null)}
+                    disabled={isDeleting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="md"
+                    onClick={handleConfirmDelete}
+                    loading={isDeleting}
+                  >
+                    Confirm Delete
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <ProjectTimesheets

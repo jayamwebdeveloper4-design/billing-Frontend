@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, X } from 'lucide-react';
 
 export const SearchBar = ({
@@ -11,6 +11,14 @@ export const SearchBar = ({
   ...props
 }) => {
   const [internalValue, setInternalValue] = useState(controlledValue || '');
+  const onSearchRef = useRef(onSearch);
+  const onChangeRef = useRef(onChange);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+    onChangeRef.current = onChange;
+  }, [onSearch, onChange]);
 
   // Keep internal state in sync if parent updates controlled value
   useEffect(() => {
@@ -21,16 +29,21 @@ export const SearchBar = ({
 
   // Debounced search trigger for performance optimization
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
     const handler = setTimeout(() => {
-      if (onSearch) {
-        onSearch(internalValue);
-      } else if (onChange) {
-        onChange(internalValue);
+      if (onSearchRef.current) {
+        onSearchRef.current(internalValue);
+      } else if (onChangeRef.current) {
+        onChangeRef.current(internalValue);
       }
     }, debounceTime);
 
     return () => clearTimeout(handler);
-  }, [internalValue, debounceTime, onSearch, onChange]);
+  }, [internalValue, debounceTime]);
 
   const handleChange = (e) => {
     setInternalValue(e.target.value);

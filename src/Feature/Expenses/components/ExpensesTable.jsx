@@ -1,5 +1,5 @@
 import React from "react";
-import { Pencil, FileText, ExternalLink, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { Pencil, Trash2, FileText, ExternalLink, CheckCircle2, Clock, XCircle } from "lucide-react";
 import Table from "../../../UI/Components/Table";
 import Button from "../../../UI/Components/Button";
 import { getExpenseReceiptUrl } from "../../../Redux/Expense";
@@ -24,6 +24,7 @@ const ExpensesTable = ({
   isLoadingMore = false,
   onLoadMore,
   onEdit,
+  onDelete,
   searchTerm = "",
 }) => {
   const query = searchTerm.trim().toLocaleLowerCase();
@@ -142,13 +143,22 @@ const ExpensesTable = ({
       label: "Actions",
       align: "right",
       render: (row) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Pencil}
-          onClick={() => onEdit(row)}
-          className="text-gray-600 hover:text-blue-600"
-        />
+        <div className="flex items-center justify-end gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Pencil}
+            onClick={() => onEdit(row)}
+            className="text-gray-600 hover:text-blue-600"
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Trash2}
+            onClick={() => onDelete?.(row)}
+            className="text-gray-500 hover:text-red-600"
+          />
+        </div>
       ),
     },
   ];

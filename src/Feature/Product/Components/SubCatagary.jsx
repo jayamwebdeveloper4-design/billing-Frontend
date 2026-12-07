@@ -434,7 +434,7 @@ export const SubCatagary = ({
                         : 'border-gray-200 hover:bg-gray-50'
                     }`}
                   >
-                    <span className="font-bold text-xs text-gray-900 block">Fixed Price</span>
+                    <span className="font-bold text-xs text-gray-900 block">Single Plan</span>
                     <span className="text-[10px] text-gray-500 mt-0.5">Single rate service</span>
                   </button>
 
@@ -447,7 +447,7 @@ export const SubCatagary = ({
                         : 'border-gray-200 hover:bg-gray-50'
                     }`}
                   >
-                    <span className="font-bold text-xs text-gray-900 block">Tiered Plans</span>
+                    <span className="font-bold text-xs text-gray-900 block">Multiple plans</span>
                     <span className="text-[10px] text-gray-500 mt-0.5">Multiple packages</span>
                   </button>
 
@@ -468,7 +468,7 @@ export const SubCatagary = ({
 
               {/* Fixed Pricing Fields */}
               {formData.pricingType === 'simple' && (
-                <div className="space-y-3.5 pt-2 border-t border-gray-100">
+                <div className="space-y-3.5">
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200/60">
                     <div>
                       <span className="text-xs font-bold text-gray-800 block">Enable Periodic Renewal</span>

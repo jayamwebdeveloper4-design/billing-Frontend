@@ -46,10 +46,24 @@ const AddExpenses = ({
     };
   }, [onClose]);
 
-  const categoryOptions = categories.map((cat) => ({
-    value: cat,
-    label: cat,
-  }));
+  const categoryOptions = [
+    ...(!formData.category
+      ? [
+          {
+            value: "",
+            label: categories.length
+              ? "Select category"
+              : "No categories — add one first",
+          },
+        ]
+      : !categories.includes(formData.category)
+      ? [{ value: formData.category, label: formData.category }]
+      : []),
+    ...categories.map((cat) => ({
+      value: cat,
+      label: cat,
+    })),
+  ];
 
   const paymentStatusOptions = [
     { value: "pending", label: "Pending" },

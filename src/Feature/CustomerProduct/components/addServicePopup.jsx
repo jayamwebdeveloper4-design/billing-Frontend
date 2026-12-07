@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ShoppingCart, X, AlertCircle } from 'lucide-react';
+import { ShoppingCart, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 
 // Helper: check www prefix
 const hasWwwPrefix = (url) => {
@@ -59,6 +60,7 @@ export const AddServicePopup = ({
   const [selectedSubCategoryName, setSelectedSubCategoryName] = useState('');
   const [selectedPlanName, setSelectedPlanName] = useState('');
   const [customPrice, setCustomPrice] = useState('');
+  const [customCostPrice, setCustomCostPrice] = useState('');
   const [quantity, setQuantity] = useState(1);
 
   // Renewal / Validity states
@@ -107,6 +109,7 @@ export const AddServicePopup = ({
       setSelectedSubCategoryName(editingService.subCategory || '');
       setSelectedPlanName(editingService.plan || '');
       setCustomPrice(editingService.price ?? '');
+      setCustomCostPrice(editingService.costPrice ?? '');
       setQuantity(editingService.quantity || 1);
       setValidationEnabled(editingService.validationEnabled !== false);
       setBillingCycle(editingService.billingCycle || 'yearly');
@@ -121,6 +124,7 @@ export const AddServicePopup = ({
       setSelectedSubCategoryName('');
       setSelectedPlanName('');
       setCustomPrice('');
+      setCustomCostPrice('');
       setQuantity(1);
       setValidationEnabled(true);
       setBillingCycle('yearly');
@@ -143,15 +147,18 @@ export const AddServicePopup = ({
       if (firstSub.hasPlan && firstSub.plans?.length) {
         setSelectedPlanName(firstSub.plans[0].name);
         setCustomPrice(firstSub.plans[0].sellerPrice ?? '');
+        setCustomCostPrice(firstSub.plans[0].costPrice ?? '');
       } else {
         setSelectedPlanName('');
         setCustomPrice(firstSub.sellerPrice ?? '');
+        setCustomCostPrice(firstSub.costPrice ?? '');
       }
       setValidationEnabled(firstSub.hasRenewal !== false);
     } else {
       setSelectedSubCategoryName('');
       setSelectedPlanName('');
       setCustomPrice('');
+      setCustomCostPrice('');
     }
   };
 
@@ -162,9 +169,11 @@ export const AddServicePopup = ({
     if (subCat?.hasPlan && subCat?.plans?.length) {
       setSelectedPlanName(subCat.plans[0].name);
       setCustomPrice(subCat.plans[0].sellerPrice ?? '');
+      setCustomCostPrice(subCat.plans[0].costPrice ?? '');
     } else {
       setSelectedPlanName('');
       setCustomPrice(subCat?.sellerPrice ?? '');
+      setCustomCostPrice(subCat?.costPrice ?? '');
     }
     setValidationEnabled(subCat?.hasRenewal !== false);
   };
@@ -175,6 +184,7 @@ export const AddServicePopup = ({
     const pl = activeSubCategory?.plans?.find((p) => p.name === planName);
     if (pl) {
       setCustomPrice(pl.sellerPrice ?? '');
+      setCustomCostPrice(pl.costPrice ?? '');
     }
   };
 
@@ -187,6 +197,16 @@ export const AddServicePopup = ({
     if (activeSubCategory) return activeSubCategory.sellerPrice || 0;
     return 0;
   }, [customPrice, activePlan, activeSubCategory]);
+
+  // Unit cost price (custom or fallback)
+  const unitCostPrice = useMemo(() => {
+    if (customCostPrice !== '' && customCostPrice !== null && !isNaN(Number(customCostPrice))) {
+      return Number(customCostPrice);
+    }
+    if (activePlan) return activePlan.costPrice || 0;
+    if (activeSubCategory) return activeSubCategory.costPrice || 0;
+    return 0;
+  }, [customCostPrice, activePlan, activeSubCategory]);
 
   // Total Selling Price = unitPrice * quantity
   const totalSellingPrice = useMemo(() => {
@@ -270,7 +290,7 @@ export const AddServicePopup = ({
     if (selectedPlanName) variantParts.push(selectedPlanName);
     const variantStr = variantParts.join(' - ') || 'Standard';
 
-    const costPrice = activePlan?.costPrice || activeSubCategory?.costPrice || 0;
+    const costPrice = unitCostPrice;
 
     if (isEditOrderMode && editingService?._id && modificationPreview?.hasChanged && !modificationReason.trim()) {
       toast.error('Modification reason is required');
@@ -333,59 +353,47 @@ export const AddServicePopup = ({
               <p className="text-xs font-semibold text-[#0052cc] mt-0.5">{customerName || 'Customer'}</p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+            className="w-8 h-8 p-0 rounded-full text-gray-400 hover:text-gray-700"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Modal Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
           {/* Row 1: SELECT SERVICE & DOMAIN URL / NAME */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-gray-600 uppercase tracking-wider select-none">
-                SELECT SERVICE
-              </label>
-              <select
-                value={selectedProductName}
-                onChange={(e) => handleProductChange(e.target.value)}
-                className="w-full h-[40px] bg-[#f8f9fb] border border-[#c3c6d6] rounded-lg px-3.5 text-sm font-medium text-gray-900 focus:bg-white focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/15 outline-none transition-all cursor-pointer"
-              >
-                <option value="">Choose a Service</option>
-                {allProducts.map((p) => (
-                  <option key={p._id || p.name} value={p.name}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <InputFeild
+              as="select"
+              label="SELECT SERVICE"
+              value={selectedProductName}
+              onChange={(e) => handleProductChange(e.target.value)}
+              inputClassName="h-[40px] py-0 font-medium"
+            >
+              <option value="">Choose a Service</option>
+              {allProducts.map((p) => (
+                <option key={p._id || p.name} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </InputFeild>
 
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-[#0052cc] uppercase tracking-wider select-none">
-                DOMAIN URL / NAME <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. jayam.com"
-                value={domainUrl}
-                onChange={(e) => onDomainUrlChange && onDomainUrlChange(e.target.value)}
-                className={`w-full h-[40px] bg-[#f8f9fb] border rounded-lg px-3.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:bg-white outline-none transition-all ${
-                  hasWwwPrefix(domainUrl)
-                    ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/15'
-                    : 'border-[#c3c6d6] focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/15'
-                }`}
-              />
-              {hasWwwPrefix(domainUrl) && (
-                <p className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Please remove www. from Domain URL / Name
-                </p>
-              )}
-            </div>
+            <InputFeild
+              label="DOMAIN URL / NAME"
+              required
+              type="text"
+              placeholder="e.g. jayam.com"
+              value={domainUrl}
+              onChange={(e) => onDomainUrlChange && onDomainUrlChange(e.target.value)}
+              error={hasWwwPrefix(domainUrl) ? 'Please remove www. from Domain URL / Name' : ''}
+              inputClassName="h-[40px] py-0 font-medium"
+            />
           </div>
 
           {/* Middle Container (Image 2 style) */}
@@ -398,70 +406,65 @@ export const AddServicePopup = ({
               {/* SubCategory & Plan row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {activeProduct?.subCategories?.length > 0 && (
-                  <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-gray-600 uppercase tracking-wider">
-                      Select Sub-Category
-                    </label>
-                    <select
-                      value={selectedSubCategoryName}
-                      onChange={(e) => handleSubCategoryChange(e.target.value)}
-                      className="w-full h-[38px] bg-white border border-gray-300 rounded-lg px-3 text-sm font-semibold text-gray-800 outline-none focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
-                    >
-                      {activeProduct.subCategories.map((sc) => (
-                        <option key={sc.name} value={sc.name}>
-                          {sc.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InputFeild
+                    as="select"
+                    label="Select Sub-Category"
+                    value={selectedSubCategoryName}
+                    onChange={(e) => handleSubCategoryChange(e.target.value)}
+                    inputClassName="h-[38px] py-0 bg-white font-semibold text-gray-800"
+                  >
+                    {activeProduct.subCategories.map((sc) => (
+                      <option key={sc.name} value={sc.name}>
+                        {sc.name}
+                      </option>
+                    ))}
+                  </InputFeild>
                 )}
 
                 {activeSubCategory?.hasPlan && activeSubCategory.plans?.length > 0 && (
-                  <div className="space-y-1">
-                    <label className="block text-[10px] font-bold text-gray-600 uppercase tracking-wider">
-                      Select Plan
-                    </label>
-                    <select
-                      value={selectedPlanName}
-                      onChange={(e) => handlePlanChange(e.target.value)}
-                      className="w-full h-[38px] bg-white border border-gray-300 rounded-lg px-3 text-sm font-semibold text-gray-800 outline-none focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
-                    >
-                      {activeSubCategory.plans.map((pl) => (
-                        <option key={pl.name} value={pl.name}>
-                          {pl.name} — ₹{(pl.sellerPrice || 0).toLocaleString()}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <InputFeild
+                    as="select"
+                    label="Select Plan"
+                    value={selectedPlanName}
+                    onChange={(e) => handlePlanChange(e.target.value)}
+                    inputClassName="h-[38px] py-0 bg-white font-semibold text-gray-800"
+                  >
+                    {activeSubCategory.plans.map((pl) => (
+                      <option key={pl.name} value={pl.name}>
+                        {pl.name} — ₹{(pl.sellerPrice || 0).toLocaleString()}
+                      </option>
+                    ))}
+                  </InputFeild>
                 )}
               </div>
 
-              {/* Selling price field */}
-              <div className="space-y-1 pt-2 border-t border-gray-200/60">
-                <div className="flex items-center justify-between">
-                  <label className="block text-[10px] font-bold text-gray-600 uppercase tracking-wider">
-                    Selling Price (₹) <span className="text-red-500">*</span>
-                  </label>
-                  {activeSubCategory?.oneTimePayment && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      One-Time Payment
-                    </span>
-                  )}
-                </div>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-semibold text-sm">
-                    ₹
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={customPrice}
-                    onChange={(e) => setCustomPrice(e.target.value)}
-                    placeholder="0"
-                    className="w-full h-[38px] pl-7 pr-3 bg-white border border-gray-300 rounded-lg text-sm font-bold text-emerald-700 outline-none focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
-                  />
-                </div>
+              {/* Cost price & Selling price fields */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-gray-200/60">
+                <InputFeild
+                  label="Cost Price (₹)"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={customCostPrice}
+                  onChange={(e) => setCustomCostPrice(e.target.value)}
+                  placeholder="0"
+                  leftElement={<span className="text-gray-500 font-semibold text-sm">₹</span>}
+                  inputClassName="h-[38px] py-0 bg-white font-bold text-gray-800"
+                />
+
+                <InputFeild
+                  label="Selling Price (₹)"
+                  required
+                  hint={activeSubCategory?.oneTimePayment ? 'One-Time Payment' : undefined}
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={customPrice}
+                  onChange={(e) => setCustomPrice(e.target.value)}
+                  placeholder="0"
+                  leftElement={<span className="text-gray-500 font-semibold text-sm">₹</span>}
+                  inputClassName="h-[38px] py-0 bg-white font-bold text-emerald-700"
+                />
               </div>
 
               {/* Renewal validity settings if applicable */}
@@ -472,66 +475,50 @@ export const AddServicePopup = ({
                       Billing Cycle:
                     </span>
                     <div className="flex gap-1.5 bg-gray-200/60 p-0.5 rounded-lg">
-                      <button
+                      <Button
                         type="button"
+                        size="sm"
+                        variant={billingCycle === 'yearly' ? 'primary' : 'ghost'}
                         onClick={() => handleCycleChange('yearly')}
-                        className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                          billingCycle === 'yearly'
-                            ? 'bg-[#0052cc] text-white shadow-xs'
-                            : 'text-gray-600 hover:text-gray-900'
-                        }`}
+                        className="px-3 py-1 text-xs font-bold"
                       >
                         Yearly
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        size="sm"
+                        variant={billingCycle === 'monthly' ? 'primary' : 'ghost'}
                         onClick={() => handleCycleChange('monthly')}
-                        className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
-                          billingCycle === 'monthly'
-                            ? 'bg-[#0052cc] text-white shadow-xs'
-                            : 'text-gray-600 hover:text-gray-900'
-                        }`}
+                        className="px-3 py-1 text-xs font-bold"
                       >
                         Monthly
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="space-y-1">
-                      <label className="block text-[10px] font-bold text-gray-500 uppercase">
-                        {billingCycle === 'monthly' ? 'No. of Months' : 'No. of Years'}
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        value={cycleCount}
-                        onChange={(e) => handleCycleCountChange(e.target.value)}
-                        className="w-full h-[36px] bg-white border border-gray-300 rounded-lg px-2.5 text-xs font-bold text-gray-800 outline-none"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="block text-[10px] font-bold text-gray-500 uppercase">
-                        From Date
-                      </label>
-                      <input
-                        type="date"
-                        value={startDate}
-                        onChange={(e) => handleStartDateChange(e.target.value)}
-                        className="w-full h-[36px] bg-white border border-gray-300 rounded-lg px-2 text-xs font-medium text-gray-800 outline-none"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="block text-[10px] font-bold text-gray-500 uppercase">
-                        End Date
-                      </label>
-                      <input
-                        type="date"
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className="w-full h-[36px] bg-white border border-gray-300 rounded-lg px-2 text-xs font-medium text-gray-800 outline-none"
-                      />
-                    </div>
+                    <InputFeild
+                      label={billingCycle === 'monthly' ? 'No. of Months' : 'No. of Years'}
+                      type="number"
+                      min="1"
+                      value={cycleCount}
+                      onChange={(e) => handleCycleCountChange(e.target.value)}
+                      inputClassName="h-[36px] py-0 bg-white px-2.5 text-xs font-bold text-gray-800"
+                    />
+                    <InputFeild
+                      label="From Date"
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => handleStartDateChange(e.target.value)}
+                      inputClassName="h-[36px] py-0 bg-white px-2 text-xs font-medium text-gray-800"
+                    />
+                    <InputFeild
+                      label="End Date"
+                      type="date"
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      inputClassName="h-[36px] py-0 bg-white px-2 text-xs font-medium text-gray-800"
+                    />
                   </div>
                 </div>
               )}
@@ -557,34 +544,27 @@ export const AddServicePopup = ({
             </div>
 
             {isDeactive && (
-              <div className="space-y-1 pl-6">
-                <label className="block text-[10px] font-bold text-gray-500 uppercase">
-                  Deactive Date
-                </label>
-                <input
-                  type="date"
-                  value={deactiveDate}
-                  onChange={(e) => setDeactiveDate(e.target.value)}
-                  className="w-full sm:w-1/2 h-[38px] bg-[#f8f9fb] border border-[#c3c6d6] rounded-lg px-3 text-xs font-semibold text-gray-900 outline-none"
-                />
-              </div>
+              <InputFeild
+                label="Deactive Date"
+                type="date"
+                value={deactiveDate}
+                onChange={(e) => setDeactiveDate(e.target.value)}
+                className="sm:w-1/2 pl-6"
+                inputClassName="h-[38px] py-0 text-xs font-semibold"
+              />
             )}
           </div>
 
           {/* Row 2: QUANTITY & TOTAL SELLING PRICE (Image 2 style) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider select-none">
-                QUANTITY
-              </label>
-              <input
-                type="number"
-                min="1"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="w-full h-[40px] bg-[#f8f9fb] border border-[#c3c6d6] rounded-lg px-3.5 text-sm font-bold text-gray-900 focus:bg-white focus:border-[#0052cc] outline-none"
-              />
-            </div>
+            <InputFeild
+              label="QUANTITY"
+              type="number"
+              min="1"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              inputClassName="h-[40px] py-0 font-bold"
+            />
 
             <div className="space-y-1.5">
               <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider select-none">
@@ -636,18 +616,15 @@ export const AddServicePopup = ({
                 </p>
               )}
 
-              <div className="space-y-1">
-                <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider select-none">
-                  MODIFICATION REASON {modificationPreview.hasChanged && <span className="text-red-500">*</span>}
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter reason for upgrade/downgrade..."
-                  value={modificationReason}
-                  onChange={(e) => setModificationReason(e.target.value)}
-                  className="w-full h-[38px] bg-white border border-[#c3c6d6] rounded-lg px-3 text-xs font-semibold text-gray-900 focus:border-[#0052cc] outline-none"
-                />
-              </div>
+              <InputFeild
+                label="MODIFICATION REASON"
+                required={modificationPreview.hasChanged}
+                type="text"
+                placeholder="Enter reason for upgrade/downgrade..."
+                value={modificationReason}
+                onChange={(e) => setModificationReason(e.target.value)}
+                inputClassName="h-[38px] py-0 bg-white text-xs font-semibold"
+              />
             </div>
           )}
 

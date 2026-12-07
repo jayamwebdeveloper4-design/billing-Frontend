@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import toast from "react-hot-toast";
 import {
   FileText,
@@ -11,6 +11,7 @@ import {
   Plus,
   Save,
 } from "lucide-react";
+import { Country, State } from "country-state-city";
 
 import Button from "../../../UI/Components/Button";
 import InputFeild from "../../../UI/Components/InputFeild";
@@ -99,11 +100,13 @@ export const AddProforma = ({
   const [newPhoneInput, setNewPhoneInput] = useState("");
   const [newEmailInput, setNewEmailInput] = useState("");
   const [newAddress, setNewAddress] = useState("");
-  const [newState, setNewState] = useState("Tamil Nadu");
-  const [newCountry, setNewCountry] = useState("India");
+  const [newState, setNewState] = useState("");
+  const [newCountry, setNewCountry] = useState("");
   const [newGstNumber, setNewGstNumber] = useState("");
   const [newGstType, setNewGstType] = useState("withoutGST");
   const [newProformaNo, setNewProformaNo] = useState("");
+  const [isProformaNoManual, setIsProformaNoManual] = useState(false);
+  const latestNextNoRequestRef = useRef(0);
   const [newDate, setNewDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [newItems, setNewItems] = useState([{ Particulars: "", price: "" }]);
   const [newDescription, setNewDescription] = useState("");
@@ -118,6 +121,37 @@ export const AddProforma = ({
   const isTamilNadu = useMemo(() => {
     return (newState || "").toLowerCase().trim() === "tamil nadu";
   }, [newState]);
+
+  const allCountries = useMemo(() => Country.getAllCountries(), []);
+
+  const countryOptions = useMemo(
+    () => [
+      { value: "", label: "Select Country" },
+      ...allCountries.map((c) => ({ value: c.name, label: c.name })),
+    ],
+    [allCountries]
+  );
+
+  const stateOptions = useMemo(() => {
+    if (!newCountry) return [];
+    const matchedCountry = allCountries.find(
+      (c) => c.name.toLowerCase() === newCountry.toLowerCase().trim()
+    );
+    if (!matchedCountry) return [];
+    const states = State.getStatesOfCountry(matchedCountry.isoCode);
+    if (states.length === 0) return [];
+    const options = [
+      { value: "", label: "Select State" },
+      ...states.map((s) => ({ value: s.name, label: s.name })),
+    ];
+    if (
+      newState &&
+      !states.some((s) => s.name.toLowerCase() === newState.toLowerCase().trim())
+    ) {
+      options.push({ value: newState, label: newState });
+    }
+    return options;
+  }, [allCountries, newCountry, newState]);
 
   // Compute live totals with round-off
   const {
@@ -155,38 +189,20 @@ export const AddProforma = ({
   // Compute next proforma number
   const computeNextProformaNo = useCallback(
     async (type = "withoutGST") => {
+      const requestId = ++latestNextNoRequestRef.current;
       try {
         const nextNo = await triggerGetNextProformaNumber({ invoiceType: type }).unwrap();
+        if (requestId !== latestNextNoRequestRef.current) return;
         if (nextNo) {
           setNewProformaNo(nextNo);
-          return;
+          setIsProformaNoManual(false);
         }
       } catch (err) {
+        if (requestId !== latestNextNoRequestRef.current) return;
         console.error("Failed to fetch next proforma number from API:", err);
       }
-
-      const isWithGst = type === "withGST";
-      const prefix = isWithGst ? "JT-PI-" : "JWS-PI-";
-      const matching = proformas.filter((p) => {
-        if (p.gstType) {
-          return p.gstType === type;
-        }
-        return (p.proforma_no || "").startsWith(prefix);
-      });
-
-      let maxNum = 0;
-      matching.forEach((p) => {
-        const numStr = (p.proforma_no || "").replace(prefix, "").trim();
-        const num = parseInt(numStr, 10);
-        if (!isNaN(num) && num > maxNum) {
-          maxNum = num;
-        }
-      });
-
-      const nextNumber = maxNum + 1;
-      setNewProformaNo(`${prefix}${String(nextNumber).padStart(2, "0")}`);
     },
-    [proformas, triggerGetNextProformaNumber]
+    [triggerGetNextProformaNumber]
   );
 
   // Reset form
@@ -200,14 +216,15 @@ export const AddProforma = ({
     setNewPhoneInput("");
     setNewEmailInput("");
     setNewAddress("");
-    setNewState("Tamil Nadu");
-    setNewCountry("India");
+    setNewState("");
+    setNewCountry("");
     setNewGstNumber("");
     setNewGstType("withoutGST");
     setNewDate(new Date().toISOString().split("T")[0]);
     setNewItems([{ Particulars: "", price: "" }]);
     setNewDescription("");
     setFormErrors({});
+    setIsProformaNoManual(false);
     computeNextProformaNo("withoutGST");
   }, [computeNextProformaNo]);
 
@@ -251,6 +268,7 @@ export const AddProforma = ({
       setNewGstNumber(editingProforma.gstNumber || editingProforma.customerId?.gstin || "");
       setNewGstType(editingProforma.gstType || "withoutGST");
       setNewProformaNo(editingProforma.proforma_no || "");
+      setIsProformaNoManual(true);
       setNewDate(
         editingProforma.date
           ? new Date(editingProforma.date).toISOString().split("T")[0]
@@ -322,7 +340,7 @@ export const AddProforma = ({
     if (!newAddress || !newAddress.trim()) {
       errs.address = "Billing Address is required";
     }
-    if (!newProformaNo.trim()) {
+    if ((editingProforma || isProformaNoManual) && !newProformaNo.trim()) {
       errs.proformaNo = "Proforma Number is required";
     }
     if (newGstType === "withGST" && !newGstNumber.trim()) {
@@ -386,8 +404,9 @@ export const AddProforma = ({
       address: newAddress.trim(),
       state: newState.trim(),
       country: newCountry.trim(),
-      gstNumber: newGstType === "withGST" ? newGstNumber.trim() : "",
+      gstNumber: newGstNumber.trim(),
       proforma_no: newProformaNo.trim(),
+      ...(!editingProforma && !isProformaNoManual ? { autoGenerate: true } : {}),
       date: newDate,
       items: newItems.map((item) => ({
         Particulars: item.Particulars.trim(),
@@ -405,14 +424,15 @@ export const AddProforma = ({
     };
 
     try {
+      let savedProforma = null;
       if (editingProforma) {
         const targetId = editingProforma._id || editingProforma.id || editingProforma.proforma_no;
         if (targetId) {
-          await updateProforma({ id: targetId, ...proformaData }).unwrap();
+          savedProforma = await updateProforma({ id: targetId, ...proformaData }).unwrap();
         }
         toast.success("Proforma invoice updated successfully!");
       } else {
-        await createProforma(proformaData).unwrap();
+        savedProforma = await createProforma(proformaData).unwrap();
         toast.success("Proforma invoice saved successfully!");
       }
 
@@ -421,7 +441,7 @@ export const AddProforma = ({
       }
 
       if (onDownloadPdf) {
-        await onDownloadPdf(proformaData);
+        await onDownloadPdf(savedProforma || proformaData);
       }
 
       onClose();
@@ -524,6 +544,19 @@ export const AddProforma = ({
                   <div className="md:col-span-2">
                     <span className="text-[10px] text-gray-500 font-bold uppercase block">Address</span>
                     <span className="font-medium text-gray-800">{newAddress || "N/A"}</span>
+                  </div>
+                  <div className="md:col-span-2">
+                    <InputFeild
+                      label="Customer GST Number"
+                      required={newGstType === "withGST"}
+                      placeholder="e.g. 33AAAAA0000A1Z5"
+                      value={newGstNumber}
+                      onChange={(e) => {
+                        setNewGstNumber(e.target.value);
+                        if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
+                      }}
+                      error={formErrors.gstNumber}
+                    />
                   </div>
                 </div>
               </div>
@@ -675,22 +708,34 @@ export const AddProforma = ({
                   />
 
                   <InputFeild
-                    label="State"
+                    label="Country"
                     as="select"
-                    options={[
-                      { value: "Tamil Nadu", label: "Tamil Nadu" },
-                      { value: "Other State", label: "Other State" },
-                    ]}
-                    value={newState}
-                    onChange={(e) => setNewState(e.target.value)}
+                    options={countryOptions}
+                    value={newCountry}
+                    onChange={(e) => {
+                      setNewCountry(e.target.value);
+                      setNewState("");
+                    }}
                   />
 
-                  <InputFeild
-                    label="Country"
-                    placeholder="e.g. India"
-                    value={newCountry}
-                    onChange={(e) => setNewCountry(e.target.value)}
-                  />
+                  {newCountry && (
+                    stateOptions.length > 0 ? (
+                      <InputFeild
+                        label="State"
+                        as="select"
+                        options={stateOptions}
+                        value={newState}
+                        onChange={(e) => setNewState(e.target.value)}
+                      />
+                    ) : (
+                      <InputFeild
+                        label="State"
+                        placeholder="Enter state / province"
+                        value={newState}
+                        onChange={(e) => setNewState(e.target.value)}
+                      />
+                    )
+                  )}
 
                   <div className="md:col-span-2">
                     <InputFeild
@@ -707,6 +752,20 @@ export const AddProforma = ({
                       error={formErrors.address}
                     />
                   </div>
+
+                  <div className="md:col-span-2">
+                    <InputFeild
+                      label="Customer GST Number"
+                      required={newGstType === "withGST"}
+                      placeholder="e.g. 33AAAAA0000A1Z5"
+                      value={newGstNumber}
+                      onChange={(e) => {
+                        setNewGstNumber(e.target.value);
+                        if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
+                      }}
+                      error={formErrors.gstNumber}
+                    />
+                  </div>
                 </div>
               </div>
             )}
@@ -720,6 +779,7 @@ export const AddProforma = ({
               value={newProformaNo}
               onChange={(e) => {
                 setNewProformaNo(e.target.value);
+                setIsProformaNoManual(true);
                 if (formErrors.proformaNo) setFormErrors((prev) => ({ ...prev, proformaNo: null }));
               }}
               error={formErrors.proformaNo}
@@ -770,20 +830,6 @@ export const AddProforma = ({
                 With GST ({totalGstPercent}%)
               </button>
             </div>
-
-            {newGstType === "withGST" && (
-              <InputFeild
-                label="Customer GST Number"
-                required
-                placeholder="e.g. 33AAAAA0000A1Z5"
-                value={newGstNumber}
-                onChange={(e) => {
-                  setNewGstNumber(e.target.value);
-                  if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
-                }}
-                error={formErrors.gstNumber}
-              />
-            )}
           </div>
 
           {/* Particulars & Prices Rows */}

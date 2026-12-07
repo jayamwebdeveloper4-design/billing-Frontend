@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UserPlus, Sparkles, Pencil, Trash2, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -35,10 +35,11 @@ export const Customer = () => {
   const pagination = data?.pagination || { total: 0, totalPages: 1 };
 
   // Handlers
-  const handleSearchChange = (query) => {
+  const handleSearchChange = useCallback((query) => {
+    if (query === search) return;
     setSearch(query);
     setPage(1); // Reset to page 1 on new search
-  };
+  }, [search]);
 
   const handleOpenCreate = () => {
     navigate('/customers/new');

@@ -74,11 +74,13 @@ export const PaymentManagement = ({
   const isMongoId = typeof orderId === "string" && /^[0-9a-fA-F]{24}$/.test(orderId);
 
   // Live order products & payment details from RTK Query
+  const isOrderProductsQuerySkipped = !isOpen || !isMongoId;
   const {
     data: orderProductsResponse,
+    isUninitialized: isOrderProductsUninitialized,
     refetch: refetchOrderProducts,
   } = useGetOrderProductsQuery(orderId, {
-    skip: !isOpen || !isMongoId,
+    skip: isOrderProductsQuerySkipped,
   });
 
   const [addPaymentMutation, { isLoading: isAddingPayment }] = useAddPaymentMutation();
@@ -457,20 +459,24 @@ export const PaymentManagement = ({
       // Call onSavePayment callback if passed from parent, otherwise use RTK Query mutation
       if (onSavePayment) {
         await onSavePayment(paymentData, order, orderIdx);
-      } else if (isMongoId) {
-        await recordOrderPaymentMutation({
-          orderId,
-          ...paymentData,
-        }).unwrap();
-      } else if (targetProductId) {
-        await addPaymentMutation({
-          id: targetProductId,
-          ...paymentData,
-        }).unwrap();
-      }
+      } else {
+        if (isMongoId) {
+          await recordOrderPaymentMutation({
+            orderId,
+            ...paymentData,
+          }).unwrap();
+        } else if (targetProductId) {
+          await addPaymentMutation({
+            id: targetProductId,
+            ...paymentData,
+          }).unwrap();
+        }
 
-      toast.success("Payment recorded successfully!");
-      if (refetchOrderProducts) refetchOrderProducts();
+        toast.success("Payment recorded successfully!");
+        if (!isOrderProductsQuerySkipped && !isOrderProductsUninitialized && refetchOrderProducts) {
+          refetchOrderProducts();
+        }
+      }
     } catch (err) {
       console.error("Payment update failed:", err);
       toast.error(err?.data?.message || err?.message || "Payment update failed");
