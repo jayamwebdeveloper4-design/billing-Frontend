@@ -226,14 +226,15 @@ export const SMTPSetting = () => {
                             value={settingsData.smtpPassword}
                             onChange={(e) => handleChange('smtpPassword', e.target.value)}
                             rightElement={
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={showPassword ? EyeOff : Eye}
                                     onClick={() => setShowPassword(prev => !prev)}
-                                    className="p-1 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                                    className="!p-1 text-gray-400 hover:text-gray-600 !ring-0 !ring-offset-0"
                                     title={showPassword ? "Hide password" : "Show password"}
-                                >
-                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                </button>
+                                />
                             }
                         />
 

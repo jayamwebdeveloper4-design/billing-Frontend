@@ -60,6 +60,23 @@ export const renewalApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // 4B. PATCH /api/renewals/:id/cycle
+    updateRenewalCycle: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/renewals/${id}/cycle`,
+        method: 'PATCH',
+        body,
+      }),
+      invalidatesTags: (result, error, { id }) => [
+        { type: 'Renewal', id },
+        { type: 'Renewal', id: 'LIST' },
+        { type: 'RenewalPlan', id: 'STATS' },
+        { type: 'CustomerProduct', id: 'LIST' },
+        { type: 'CustomerProduct', id },
+        { type: 'Order', id: 'LIST' },
+      ],
+    }),
+
     // 5. POST /api/reminders/:id or POST /api/reminders/send-email
     sendRenewalReminder: builder.mutation({
       query: ({ id, ...body }) => ({
@@ -107,6 +124,7 @@ export const {
   useGetRenewalPlanQuery,
   useUpdateRenewalStatusMutation,
   useExecuteRenewalMutation,
+  useUpdateRenewalCycleMutation,
   useSendRenewalReminderMutation,
   useGetReminderStatusQuery,
   useBulkSendRemindersMutation,

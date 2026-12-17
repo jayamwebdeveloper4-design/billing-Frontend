@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import Table from '../../../UI/Components/Table';
 import SearchBar from '../../../UI/Components/SearchBar';
+import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 import RevenueEmptyState from './RevenueEmptyState';
 
 const formatCurrency = (val) => {
@@ -610,30 +612,34 @@ export const RevenueDataSection = ({
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                variant="ghost"
+                size="sm"
+                icon={Icon}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 pb-3 text-xs sm:text-[13px] border-b-2 transition-colors whitespace-nowrap cursor-pointer outline-none focus:outline-none ${
+                className={`!px-0 !pb-3 !pt-0 !rounded-none border-b-2 text-xs sm:text-[13px] whitespace-nowrap !ring-0 !ring-offset-0 hover:!bg-transparent ${
                   isActive
                     ? 'font-semibold text-blue-600 border-blue-600'
                     : 'font-medium text-slate-500 hover:text-slate-800 border-transparent'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-                {tab.count > 0 && (
-                  <span
-                    className={`text-[11px] font-semibold ${
-                      isActive ? 'text-blue-600' : 'text-slate-400'
-                    }`}
-                  >
-                    ({tab.count})
-                  </span>
-                )}
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{tab.label}</span>
+                  {tab.count > 0 && (
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        isActive ? 'text-blue-600' : 'text-slate-400'
+                      }`}
+                    >
+                      ({tab.count})
+                    </span>
+                  )}
+                </span>
+              </Button>
             );
           })}
         </div>
@@ -658,25 +664,29 @@ export const RevenueDataSection = ({
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg py-2 pl-3 pr-8 focus:ring-blue-500 focus:border-blue-500 outline-none cursor-pointer"
-          >
-            <option value="date_desc">Sort by Date: Recent First</option>
-            <option value="amount_desc">Sort by Amount: Highest</option>
-            <option value="name_asc">Sort by Customer / Name</option>
-          </select>
+          <div className="w-48">
+            <InputFeild
+              as="select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              inputClassName="!text-xs font-medium text-slate-600 !bg-slate-50 !border-slate-200 !py-2 !pl-3 !pr-8"
+            >
+              <option value="date_desc">Sort by Date: Recent First</option>
+              <option value="amount_desc">Sort by Amount: Highest</option>
+              <option value="name_asc">Sort by Customer / Name</option>
+            </InputFeild>
+          </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
+            icon={Download}
             onClick={handleExportCsv}
             disabled={filteredData.length === 0}
-            className="p-2 text-slate-500 hover:text-slate-700 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="!p-2 text-slate-500 hover:text-slate-700 !bg-slate-50 !border-slate-200 hover:!bg-slate-100"
             title="Export CSV"
-          >
-            <Download className="w-4 h-4" />
-          </button>
+          />
         </div>
       </div>
 
@@ -721,25 +731,29 @@ export const RevenueDataSection = ({
               <strong>{totalItems}</strong> records
             </span>
             <div className="flex items-center gap-1">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1 border border-slate-200 rounded text-slate-600 hover:bg-white disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer transition"
+                className="!px-2.5 !py-1 !rounded text-xs text-slate-600"
               >
                 Previous
-              </button>
+              </Button>
               <span className="px-2.5 py-1 border border-slate-200 rounded bg-white text-blue-600 font-semibold shadow-2xs">
                 {currentPage} / {totalPages}
               </span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-2.5 py-1 border border-slate-200 rounded text-slate-600 hover:bg-white disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer transition"
+                className="!px-2.5 !py-1 !rounded text-xs text-slate-600"
               >
                 Next
-              </button>
+              </Button>
             </div>
           </div>
         </div>

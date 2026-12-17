@@ -18,6 +18,7 @@ import ProjectTimesheets from "./components/ProjectTimesheets";
 import Header from "../../UI/LayoutComponents/Header";
 import Button from "../../UI/Components/Button";
 import SearchBar from "../../UI/Components/SearchBar";
+import InputFeild from "../../UI/Components/InputFeild";
 
 const getTodayDate = () => {
   const today = new Date();
@@ -327,19 +328,22 @@ export const Expenses = () => {
         ].map((tab) => {
           const isActive = activeView === tab.id;
           return (
-            <button
+            <Button
               key={tab.id}
               type="button"
+              variant={isActive ? "primary" : "ghost"}
+              size="sm"
               onClick={() =>
                 setSearchParams(tab.id === "expenses" ? {} : { view: tab.id })
               }
-              className={`px-4 py-2 rounded-lg font-bold text-xs md:text-sm flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap select-none ${isActive
-                  ? "bg-[#003d9b] text-white shadow-xs"
+              className={`!px-4 !py-2 !rounded-lg font-bold text-xs md:text-sm whitespace-nowrap ${
+                isActive
+                  ? "!bg-[#003d9b] text-white shadow-xs"
                   : "text-gray-600 hover:text-gray-900 hover:bg-white/60"
-                }`}
+              }`}
             >
               {tab.label}
-            </button>
+            </Button>
           );
         })}
       </nav>
@@ -386,12 +390,13 @@ export const Expenses = () => {
               className="flex flex-wrap items-center gap-2.5"
             >
               <div className="w-40 sm:w-44">
-                <select
+                <InputFeild
+                  as="select"
                   value={filterValues.category}
                   onChange={(e) =>
                     setFilterValues((curr) => ({ ...curr, category: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
                 >
                   <option value="">All Categories</option>
                   {tableCategories.map((category) => (
@@ -399,16 +404,17 @@ export const Expenses = () => {
                       {category}
                     </option>
                   ))}
-                </select>
+                </InputFeild>
               </div>
 
               <div className="w-36">
-                <select
+                <InputFeild
+                  as="select"
                   value={filterValues.month}
                   onChange={(e) =>
                     setFilterValues((curr) => ({ ...curr, month: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
                 >
                   <option value="">All Months</option>
                   {monthOptions.map((month) => (
@@ -416,11 +422,11 @@ export const Expenses = () => {
                       {month.label}
                     </option>
                   ))}
-                </select>
+                </InputFeild>
               </div>
 
               <div className="w-24">
-                <input
+                <InputFeild
                   type="number"
                   min="2020"
                   max="2035"
@@ -429,7 +435,7 @@ export const Expenses = () => {
                     setFilterValues((curr) => ({ ...curr, year: e.target.value }))
                   }
                   placeholder="Year"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                  inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
                 />
               </div>
 

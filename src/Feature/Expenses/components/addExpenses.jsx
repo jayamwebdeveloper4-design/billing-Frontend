@@ -104,14 +104,15 @@ const AddExpenses = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!p-1.5 text-gray-400 hover:text-gray-600"
+          />
         </header>
 
         {/* Form Body */}
@@ -232,17 +233,19 @@ const AddExpenses = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span className="font-semibold text-gray-800 truncate">{formData.receipt.name}</span>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => {
                       setReceiptError("");
                       setFormData((current) => ({ ...current, receipt: null }));
                       if (receiptInputRef.current) receiptInputRef.current.value = "";
                     }}
-                    className="text-red-600 hover:text-red-800 font-semibold text-xs ml-2 shrink-0 cursor-pointer"
+                    className="!px-2 !py-1 text-red-600 hover:text-red-800 hover:bg-red-50 font-semibold text-xs ml-2 shrink-0"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

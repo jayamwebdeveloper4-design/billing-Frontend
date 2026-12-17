@@ -389,14 +389,15 @@ export const GstSettings = () => {
                     alt="Signature"
                     className="max-h-[120px] object-contain bg-white rounded-lg p-3 border border-gray-200 shadow-xs"
                   />
-                  <button
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
+                    icon={X}
                     onClick={() => setSettingsData((prev) => ({ ...prev, signatureImage: '' }))}
-                    className="absolute -top-2.5 -right-2.5 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-700 shadow-sm transition-colors cursor-pointer"
+                    className="absolute -top-2.5 -right-2.5 !rounded-full !w-6 !h-6 !p-0 shadow-sm"
                     title="Remove signature"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+                  />
                 </div>
               ) : (
                 <label htmlFor="signature-upload" className="cursor-pointer block py-4 space-y-2">

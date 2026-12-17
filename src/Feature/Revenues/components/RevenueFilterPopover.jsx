@@ -1,6 +1,7 @@
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 
 export const RevenueFilterPopover = ({
   isOpen,
@@ -34,22 +35,22 @@ export const RevenueFilterPopover = ({
           <label className="block text-xs font-medium text-slate-600 mb-1">
             Start Date
           </label>
-          <input
+          <InputFeild
             type="date"
             value={startDate}
             onChange={(e) => onStartDateChange(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+            inputClassName="px-3 py-1.5 text-xs border-slate-200 bg-slate-50"
           />
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
             End Date
           </label>
-          <input
+          <InputFeild
             type="date"
             value={endDate}
             onChange={(e) => onEndDateChange(e.target.value)}
-            className="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none"
+            inputClassName="px-3 py-1.5 text-xs border-slate-200 bg-slate-50"
           />
         </div>
       </div>

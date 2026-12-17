@@ -168,15 +168,16 @@ export const PaymentTab = ({ customer }) => {
         render: (payment) => (
           <div className="inline-flex items-center justify-end gap-1">
             {payment.productId && payment._id && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Trash2}
                 onClick={() => handleDeletePayment(payment)}
                 disabled={isDeletingPayment}
-                className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-400 hover:text-red-600 hover:!bg-red-50 !rounded-md"
                 title="Delete Payment"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              />
             )}
           </div>
         ),

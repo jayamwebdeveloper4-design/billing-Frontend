@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 import { useSaveTemplateMutation } from '../../../Redux/Template';
 
 export const MessageTemplatesModal = ({
@@ -60,71 +61,69 @@ export const MessageTemplatesModal = ({
             <FileText className="w-5 h-5 text-[#0052cc]" />
             <h3 className="text-base font-bold text-gray-900">Message Templates</h3>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full text-gray-500 cursor-pointer transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            className="!w-8 !h-8 !p-0 !rounded-full text-gray-500"
+          />
         </div>
 
         {/* Template Tabs */}
         <div className="flex items-center gap-2 px-6 pt-4 border-b border-gray-100">
           {['Renewal', 'Expired', 'Deletion', 'Payment'].map((tab) => (
-            <button
+            <Button
               key={tab}
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => handleSelectTab(tab)}
-              className={`pb-2.5 px-3 text-xs font-bold transition-colors cursor-pointer border-b-2 ${
+              className={`!pb-2.5 !pt-1 !px-3 !rounded-none text-xs font-bold border-b-2 !ring-0 !ring-offset-0 hover:!bg-transparent ${
                 activeTab === tab
                   ? 'border-[#0052cc] text-[#0052cc]'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
               {tab}
-            </button>
+            </Button>
           ))}
         </div>
 
         {/* Modal Body */}
         <div className="p-6 space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider block">
-              Subject
-            </label>
-            <input
-              type="text"
-              value={tempSubject}
-              onChange={(e) => setTempSubject(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
-              placeholder="Enter email subject..."
-            />
-          </div>
+          <InputFeild
+            label="Subject"
+            type="text"
+            value={tempSubject}
+            onChange={(e) => setTempSubject(e.target.value)}
+            inputClassName="!bg-gray-50 !border-gray-200 !rounded-xl font-semibold text-gray-800 focus:!border-blue-500 focus:!bg-white"
+            placeholder="Enter email subject..."
+          />
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider block">
-              Template Content
-            </label>
-            <textarea
-              rows={8}
-              value={tempContent}
-              onChange={(e) => setTempContent(e.target.value)}
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-xs text-gray-800 font-mono leading-relaxed outline-none focus:border-blue-500 focus:bg-white transition-all"
-              placeholder="Enter template body (supports [Customer Name], [Service Name], etc.)..."
-            />
-          </div>
+          <InputFeild
+            label="Template Content"
+            as="textarea"
+            rows={8}
+            value={tempContent}
+            onChange={(e) => setTempContent(e.target.value)}
+            inputClassName="!bg-gray-50 !border-gray-200 !rounded-xl !p-3.5 !text-xs text-gray-800 font-mono leading-relaxed focus:!border-blue-500 focus:!bg-white"
+            placeholder="Enter template body (supports [Customer Name], [Service Name], etc.)..."
+          />
         </div>
 
         {/* Modal Footer */}
         <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2.5">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+            className="text-xs font-bold text-gray-600 hover:!bg-gray-200"
           >
             Cancel
-          </button>
+          </Button>
           <Button
             onClick={handleSave}
             loading={isSaving}

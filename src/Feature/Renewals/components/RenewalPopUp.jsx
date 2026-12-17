@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import toast from "react-hot-toast";
-import { useExecuteRenewalMutation } from "../../../Redux/Renewal";
+import InputFeild from "../../../UI/Components/InputFeild";
+import Button from "../../../UI/Components/Button";
+import {
+  useExecuteRenewalMutation,
+  useUpdateRenewalCycleMutation,
+} from "../../../Redux/Renewal";
 
 // Helper to get ordinal name for sequential payments matching PaymentMenagement
 const getOrdinalName = (num) => {
@@ -136,6 +141,8 @@ export const RenewalPopUp = ({
 
   const [internalExecuteRenewal, { isLoading: internalIsMutationLoading }] =
     useExecuteRenewalMutation();
+  const [updateRenewalCycleMutation, { isLoading: isUpdatingCycle }] =
+    useUpdateRenewalCycleMutation();
   const executeRenewalMutation = externalExecuteRenewal || internalExecuteRenewal;
   const isMutationLoading =
     externalIsMutationLoading !== undefined
@@ -143,6 +150,18 @@ export const RenewalPopUp = ({
       : internalIsMutationLoading;
   const [isApiLoading, setIsApiLoading] = useState(false);
   const isSubmitting = isMutationLoading || isApiLoading;
+
+  // Target cycle selection & inline edit state
+  const [selectedCycleNumber, setSelectedCycleNumber] = useState(null);
+  const [localCycleOverride, setLocalCycleOverride] = useState(null);
+  const [isEditingCycle, setIsEditingCycle] = useState(false);
+  const [cycleForm, setCycleForm] = useState({
+    startDate: "",
+    endDate: "",
+    billingCycle: "yearly",
+    cycleCount: "1",
+    totalAmount: "",
+  });
 
   // Basic customer & product snapshots
   const customer = renewal.customerId || renewal.customerDetails || {};
@@ -161,13 +180,62 @@ export const RenewalPopUp = ({
     renewal.renewalStatus === "yearly renewed" ||
     renewal.renewalStatus === "renewald";
 
+  const historyCycles = useMemo(() => {
+    return Array.isArray(renewal.renewalHistory) ? renewal.renewalHistory : [];
+  }, [renewal.renewalHistory]);
+
+  const activeTargetCycle = useMemo(() => {
+    if (localCycleOverride) return localCycleOverride;
+    if (historyCycles.length > 0) {
+      if (selectedCycleNumber !== null) {
+        const matched = historyCycles.find(
+          (c) => Number(c.cycleNumber) === Number(selectedCycleNumber)
+        );
+        if (matched) return matched;
+      }
+      return (
+        historyCycles.find((c) => c.renewalStatus === "upcoming") ||
+        historyCycles.find((c) => c.renewalStatus === "active") ||
+        historyCycles[historyCycles.length - 1]
+      );
+    }
+    if (renewal.currentCycle) {
+      return renewal.currentCycle;
+    }
+    const fallbackPrice =
+      renewal.sellerPriceRenewal !== null &&
+      renewal.sellerPriceRenewal !== undefined &&
+      Number(renewal.sellerPriceRenewal) > 0
+        ? Number(renewal.sellerPriceRenewal)
+        : Number(renewal.price || 0);
+    return {
+      cycleNumber: 1,
+      startDate: renewal.startDate || "",
+      endDate: renewal.endDate || "",
+      totalAmount: fallbackPrice,
+      renewalStatus: renewal.renewalStatus || "active",
+      isFallback: true,
+    };
+  }, [
+    historyCycles,
+    selectedCycleNumber,
+    localCycleOverride,
+    renewal.currentCycle,
+    renewal.startDate,
+    renewal.endDate,
+    renewal.sellerPriceRenewal,
+    renewal.price,
+    renewal.renewalStatus,
+  ]);
+
   // Financial Metrics: Only count payments belonging to the current/active renewal cycle
   const orderPayments = useMemo(() => {
+    if (activeTargetCycle && Array.isArray(activeTargetCycle.paymentStages)) {
+      return activeTargetCycle.paymentStages;
+    }
+
     // If not renewed yet, past payments from initial order or prior cycles do NOT count towards a future upcoming renewal
     if (!isRenewed) {
-      const historyCycles = Array.isArray(renewal.renewalHistory)
-        ? renewal.renewalHistory
-        : [];
       const lastCycle = historyCycles.length > 0 ? historyCycles[historyCycles.length - 1] : null;
       if (
         lastCycle &&
@@ -190,9 +258,6 @@ export const RenewalPopUp = ({
     }
 
     // If renewed, return payments recorded for the renewed cycle or fallback to paymentHistory
-    const historyCycles = Array.isArray(renewal.renewalHistory)
-      ? renewal.renewalHistory
-      : [];
     if (historyCycles.length > 0) {
       const lastCycle = historyCycles[historyCycles.length - 1];
       if (Array.isArray(lastCycle.paymentStages) && lastCycle.paymentStages.length > 0) {
@@ -201,9 +266,16 @@ export const RenewalPopUp = ({
     }
 
     return renewal.paymentHistory || [];
-  }, [renewal.paymentHistory, renewal.renewalHistory, isRenewed]);
+  }, [activeTargetCycle, historyCycles, renewal.paymentHistory, renewal.currentCycle, isRenewed]);
 
   const totalOrderPrice = useMemo(() => {
+    if (
+      activeTargetCycle &&
+      activeTargetCycle.totalAmount !== undefined &&
+      activeTargetCycle.totalAmount !== null
+    ) {
+      return Number(activeTargetCycle.totalAmount);
+    }
     if (
       renewal.sellerPriceRenewal !== null &&
       renewal.sellerPriceRenewal !== undefined &&
@@ -212,7 +284,7 @@ export const RenewalPopUp = ({
       return Number(renewal.sellerPriceRenewal);
     }
     return Number(renewal.price || 0);
-  }, [renewal.sellerPriceRenewal, renewal.price]);
+  }, [activeTargetCycle, renewal.sellerPriceRenewal, renewal.price]);
 
   const totalPaid = useMemo(() => {
     return orderPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
@@ -290,6 +362,15 @@ export const RenewalPopUp = ({
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    if (activeTargetCycle?.startDate && activeTargetCycle?.endDate) {
+      return {
+        startFormatted: activeTargetCycle.startDate,
+        endFormatted: activeTargetCycle.endDate,
+        startObj: parseAnyDate(activeTargetCycle.startDate) || today,
+        endObj: parseAnyDate(activeTargetCycle.endDate) || today,
+      };
+    }
+
     // If this renewal is already in progress/partially renewed for the upcoming cycle,
     // preserve the current cycle dates instead of prematurely jumping to the following year!
     if (isRenewed && renewal.startDate && renewal.endDate && balanceDue > 0) {
@@ -337,7 +418,88 @@ export const RenewalPopUp = ({
     setGstin(initialCustGstin);
     setGstinInput(initialCustGstin);
     setIsGstConfirmed(Boolean(initialCustGstin));
+    setSelectedCycleNumber(null);
+    setLocalCycleOverride(null);
+    setIsEditingCycle(false);
   }, [isOpen, renewal._id, currentDate, customer.gstin]);
+
+  const handleOpenCycleEditor = () => {
+    if (!activeTargetCycle || activeTargetCycle.renewalStatus === "complete") return;
+    const startObj = parseAnyDate(activeTargetCycle.startDate);
+    const endObj = parseAnyDate(activeTargetCycle.endDate);
+    setCycleForm({
+      startDate: startObj ? toInputDate(startObj) : "",
+      endDate: endObj ? toInputDate(endObj) : "",
+      billingCycle: renewalBillingCycle,
+      cycleCount: String(renewal.cycleCount || 1),
+      totalAmount: String(
+        activeTargetCycle.totalAmount ?? totalOrderPrice ?? 0
+      ),
+    });
+    setIsEditingCycle(true);
+  };
+
+  const handleCycleStartOrBillingChange = (field, val) => {
+    setCycleForm((prev) => {
+      const updated = { ...prev, [field]: val };
+      const parsedStart = parseAnyDate(updated.startDate);
+      const count = Math.max(1, Number(updated.cycleCount) || 1);
+      if (parsedStart) {
+        const nextEnd = addCycleToDate(parsedStart, updated.billingCycle, count);
+        updated.endDate = toInputDate(nextEnd);
+      }
+      return updated;
+    });
+  };
+
+  const handleSaveCycle = async () => {
+    const targetId = renewal._id || renewal.id;
+    if (!targetId || !activeTargetCycle) return;
+
+    const parsedTotal = Number(cycleForm.totalAmount);
+    if (!cycleForm.startDate || !cycleForm.endDate) {
+      toast.error("Start date and end date are required");
+      return;
+    }
+    if (new Date(cycleForm.endDate) < new Date(cycleForm.startDate)) {
+      toast.error("End date cannot be earlier than start date");
+      return;
+    }
+    if (isNaN(parsedTotal) || parsedTotal < 0) {
+      toast.error("Please enter a valid cycle total amount");
+      return;
+    }
+    if (parsedTotal < totalPaid) {
+      toast.error(
+        `Total amount cannot be less than already paid (₹${totalPaid.toLocaleString()})`
+      );
+      return;
+    }
+
+    try {
+      const res = await updateRenewalCycleMutation({
+        id: targetId,
+        cycleNumber: activeTargetCycle?.isFallback
+          ? undefined
+          : activeTargetCycle.cycleNumber,
+        startDate: cycleForm.startDate,
+        endDate: cycleForm.endDate,
+        billingCycle: cycleForm.billingCycle,
+        cycleCount: Math.max(1, Number(cycleForm.cycleCount) || 1),
+        totalAmount: parsedTotal,
+      }).unwrap();
+
+      if (res?.cycle) {
+        setLocalCycleOverride(res.cycle);
+      }
+      setIsEditingCycle(false);
+      toast.success("Target cycle updated successfully");
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      console.error("Failed to update target cycle:", err);
+      toast.error(err?.data?.message || "Failed to update target cycle");
+    }
+  };
 
   const handleAddGstin = () => {
     const trimmed = (gstinInput || "").trim();
@@ -471,6 +633,9 @@ export const RenewalPopUp = ({
         date: paymentDate,
         description: description.trim() || "Renewal payment received",
         // Calculated renewal term dates
+        cycleNumber: activeTargetCycle?.isFallback
+          ? undefined
+          : activeTargetCycle?.cycleNumber,
         startDate: calculatedNewDates.startFormatted,
         endDate: calculatedNewDates.endFormatted,
         billingCycle: renewalBillingCycle,
@@ -515,13 +680,15 @@ export const RenewalPopUp = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center hover:bg-surface-variant rounded-full transition-colors cursor-pointer text-on-surface-variant"
+            className="!w-8 !h-8 !p-0 !rounded-full text-on-surface-variant"
           >
             <span className="material-symbols-outlined">close</span>
-          </button>
+          </Button>
         </div>
 
         {/* Modal Body */}
@@ -579,6 +746,152 @@ export const RenewalPopUp = ({
             </span>
           </div>
 
+          {/* Target Cycle Viewer & Modify Option */}
+          {activeTargetCycle && (
+            <div className="p-3 bg-surface-container-low rounded-xl border border-outline-variant/40 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
+                    TARGET CYCLE
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-on-surface">
+                    <span>Cycle #{activeTargetCycle.cycleNumber}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] uppercase bg-primary/10 text-primary border border-primary/20">
+                      {activeTargetCycle.renewalStatus}
+                    </span>
+                    <span className="text-on-surface-variant font-semibold">
+                      {activeTargetCycle.startDate} – {activeTargetCycle.endDate}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {historyCycles.length > 1 && (
+                    <div className="w-36">
+                      <InputFeild
+                        as="select"
+                        value={String(activeTargetCycle.cycleNumber)}
+                        onChange={(e) => {
+                          setLocalCycleOverride(null);
+                          setSelectedCycleNumber(Number(e.target.value));
+                          setIsEditingCycle(false);
+                        }}
+                        inputClassName="!py-1.5 !px-2.5 !text-xs font-bold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                      >
+                        {historyCycles.map((c) => (
+                          <option key={c.cycleNumber} value={String(c.cycleNumber)}>
+                            Cycle #{c.cycleNumber} ({c.renewalStatus})
+                          </option>
+                        ))}
+                      </InputFeild>
+                    </div>
+                  )}
+
+                  {activeTargetCycle.renewalStatus !== "complete" && !isEditingCycle && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleOpenCycleEditor}
+                      className="!px-2.5 !py-1.5 !text-xs font-bold !rounded-lg"
+                    >
+                      Edit Cycle
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {isEditingCycle && (
+                <div className="pt-2.5 border-t border-outline-variant/30 space-y-2.5 animate-in fade-in duration-150">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <InputFeild
+                      label="Cycle Start Date"
+                      type="date"
+                      value={cycleForm.startDate}
+                      onChange={(e) =>
+                        handleCycleStartOrBillingChange("startDate", e.target.value)
+                      }
+                      inputClassName="!py-2 !px-3 !text-xs font-semibold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                    />
+                    <InputFeild
+                      label="Cycle End Date"
+                      type="date"
+                      value={cycleForm.endDate}
+                      onChange={(e) =>
+                        setCycleForm((prev) => ({ ...prev, endDate: e.target.value }))
+                      }
+                      inputClassName="!py-2 !px-3 !text-xs font-semibold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                    />
+                    <InputFeild
+                      label="Billing Cycle"
+                      as="select"
+                      value={cycleForm.billingCycle}
+                      onChange={(e) =>
+                        handleCycleStartOrBillingChange("billingCycle", e.target.value)
+                      }
+                      inputClassName="!py-2 !px-3 !text-xs font-semibold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                    >
+                      <option value="yearly">Yearly</option>
+                      <option value="monthly">Monthly</option>
+                    </InputFeild>
+                    <InputFeild
+                      label={
+                        cycleForm.billingCycle === "monthly"
+                          ? "Number of Months"
+                          : "Number of Years"
+                      }
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={cycleForm.cycleCount}
+                      onChange={(e) =>
+                        handleCycleStartOrBillingChange("cycleCount", e.target.value)
+                      }
+                      inputClassName="!py-2 !px-3 !text-xs font-semibold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                    />
+                    <InputFeild
+                      label="Cycle Price (₹)"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={cycleForm.totalAmount}
+                      onChange={(e) =>
+                        setCycleForm((prev) => ({
+                          ...prev,
+                          totalAmount: e.target.value,
+                        }))
+                      }
+                      className="sm:col-span-2"
+                      inputClassName="!py-2 !px-3 !text-xs font-bold !bg-surface-container-lowest !border-outline-variant !rounded-lg"
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsEditingCycle(false)}
+                      disabled={isUpdatingCycle}
+                      className="!text-xs font-bold"
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      loading={isUpdatingCycle}
+                      onClick={handleSaveCycle}
+                      className="!text-xs font-bold !rounded-lg"
+                    >
+                      Save Cycle
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* When Fully Paid */}
           {isFullyPaid ? (
             <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-3 animate-in fade-in duration-200">
@@ -603,10 +916,11 @@ export const RenewalPopUp = ({
                   <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                     PAYMENT OPTION
                   </label>
-                  <select
+                  <InputFeild
+                    as="select"
                     value={paymentOption}
                     onChange={(e) => handleOptionChange(e.target.value)}
-                    className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm cursor-pointer"
+                    inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                   >
                     <option value="" disabled>
                       -- Select Payment Option --
@@ -616,20 +930,20 @@ export const RenewalPopUp = ({
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </InputFeild>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                     AMOUNT (₹)
                   </label>
-                  <input
+                  <InputFeild
                     type="number"
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="Enter amount..."
-                    className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm"
+                    inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                   />
                 </div>
               </div>
@@ -639,16 +953,11 @@ export const RenewalPopUp = ({
                 <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                   DATE / MONTH / YEAR
                 </label>
-                <input
+                <InputFeild
                   type="date"
                   value={paymentDate}
-                  onClick={(e) => {
-                    try {
-                      e.target.showPicker?.();
-                    } catch (_) {}
-                  }}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm cursor-pointer"
+                  inputClassName="bg-surface-container-low border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface"
                 />
               </div>
 
@@ -657,12 +966,12 @@ export const RenewalPopUp = ({
                 <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                   DESCRIPTION / REMARKS
                 </label>
-                <input
+                <InputFeild
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Enter remarks..."
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm"
+                  inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                 />
               </div>
 
@@ -672,8 +981,10 @@ export const RenewalPopUp = ({
                   GST OPTION
                 </label>
                 <div className="grid grid-cols-2 gap-sm p-1 bg-surface-container-low border border-outline-variant rounded-xl">
-                  <button
+                  <Button
                     type="button"
+                    variant={!withGst ? "primary" : "ghost"}
+                    size="sm"
                     onClick={() => {
                       setWithGst(false);
                       if (paymentOption === "full") {
@@ -684,16 +995,18 @@ export const RenewalPopUp = ({
                         setAmount(balanceDue > 0 ? String(balanceDue) : "");
                       }
                     }}
-                    className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                    className={`!py-2 !rounded-lg font-bold text-xs ${
                       !withGst
-                        ? "bg-primary text-on-primary shadow-sm"
-                        : "text-on-surface hover:bg-surface-variant/50"
+                        ? "!bg-primary text-on-primary shadow-sm"
+                        : "text-on-surface hover:!bg-surface-variant/50"
                     }`}
                   >
                     Without GST
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant={withGst ? "primary" : "ghost"}
+                    size="sm"
                     onClick={() => {
                       setWithGst(true);
                       const withGstFull = totalOrderPrice + orderTaxValue;
@@ -710,14 +1023,14 @@ export const RenewalPopUp = ({
                         );
                       }
                     }}
-                    className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                    className={`!py-2 !rounded-lg font-bold text-xs ${
                       withGst
-                        ? "bg-primary text-on-primary shadow-sm"
-                        : "text-on-surface hover:bg-surface-variant/50"
+                        ? "!bg-primary text-on-primary shadow-sm"
+                        : "text-on-surface hover:!bg-surface-variant/50"
                     }`}
                   >
                     With GST
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -733,14 +1046,14 @@ export const RenewalPopUp = ({
                     </span>
                   </div>
                   <div className="space-y-2">
-                    <input
+                    <InputFeild
                       type="text"
                       value={gstinInput}
                       onChange={(e) =>
                         setGstinInput(e.target.value.toUpperCase())
                       }
                       placeholder="Enter customer GSTIN (e.g. 33AAAAA0000A1Z5)..."
-                      className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-md py-2.5 font-bold font-mono text-on-surface focus:ring-2 focus:ring-primary outline-none text-xs"
+                      inputClassName="!bg-surface-container-lowest !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold font-mono text-on-surface !text-xs"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -749,17 +1062,21 @@ export const RenewalPopUp = ({
                       }}
                     />
                     <div className="flex justify-end">
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={handleAddGstin}
                         disabled={!gstinInput.trim()}
-                        className="px-4 py-1.5 bg-primary text-on-primary text-xs font-bold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+                        className="!px-4 !py-1.5 !bg-primary text-on-primary text-xs font-bold !rounded-lg shadow-sm"
                       >
-                        <span className="material-symbols-outlined text-[15px]">
-                          add
+                        <span className="inline-flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[15px]">
+                            add
+                          </span>
+                          Add
                         </span>
-                        Add
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -773,14 +1090,16 @@ export const RenewalPopUp = ({
                       <span>GSTIN:</span>
                       <div className="flex items-center gap-2">
                         <span className="font-mono">{gstin.trim()}</span>
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={handleEditGstin}
-                          className="text-[10px] text-on-surface-variant hover:text-primary underline cursor-pointer"
+                          className="!p-0 text-[10px] text-on-surface-variant hover:text-primary underline hover:!bg-transparent"
                           title="Change GSTIN"
                         >
                           Edit
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -963,29 +1282,34 @@ export const RenewalPopUp = ({
 
           <div className="flex items-center gap-sm">
             {!isFullyPaid && (
-              <button
+              <Button
                 type="button"
-                disabled={isSubmitting || !paymentOption || parsedAmount <= 0}
+                variant="primary"
+                size="sm"
+                loading={isSubmitting}
+                disabled={!paymentOption || parsedAmount <= 0}
                 onClick={handleSubmit}
-                className="px-lg py-2 bg-primary text-on-primary font-bold text-xs rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="!px-lg !py-2 !bg-primary text-on-primary font-bold text-xs !rounded-xl hover:brightness-110 shadow-sm"
               >
-                {isSubmitting ? (
-                  <span className="w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <span className="material-symbols-outlined text-[16px]">
-                    {isPaidZero ? "payments" : "upgrade"}
-                  </span>
-                )}
-                {actionButtonText}
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  {!isSubmitting && (
+                    <span className="material-symbols-outlined text-[16px]">
+                      {isPaidZero ? "payments" : "upgrade"}
+                    </span>
+                  )}
+                  {actionButtonText}
+                </span>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
-              className="px-md py-2 rounded-xl font-bold text-xs text-on-surface-variant hover:bg-surface-variant transition-colors cursor-pointer"
+              className="!px-md !py-2 !rounded-xl font-bold text-xs text-on-surface-variant hover:!bg-surface-variant"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>

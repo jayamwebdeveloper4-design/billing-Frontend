@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet as RouterOutlet, Link, useLocation } from 'react-router-dom';
 import { User } from 'lucide-react';
+import Button from '../UI/Components/Button';
 
 const LayoutOutlet = ({ isCollapsed, onToggleSidebar, admin }) => {
   const location = useLocation();
@@ -14,13 +15,15 @@ const LayoutOutlet = ({ isCollapsed, onToggleSidebar, admin }) => {
         }`}
       >
         <div className="flex items-center gap-md">
-          <button
+          <Button
             type="button"
-            className="lg:hidden p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full active:scale-95 transition-transform"
+            variant="ghost"
+            size="sm"
+            className="lg:hidden !p-xs text-on-surface-variant hover:!bg-surface-container-low !rounded-full"
             onClick={onToggleSidebar}
           >
             <span className="material-symbols-outlined">menu</span>
-          </button>
+          </Button>
         </div>
 
         <div className="flex items-center gap-md">

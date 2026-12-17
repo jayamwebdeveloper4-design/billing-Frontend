@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import toast from "react-hot-toast";
+import InputFeild from "../UI/Components/InputFeild";
+import Button from "../UI/Components/Button";
 import {
   useAddPaymentMutation,
   useDeletePaymentMutation,
@@ -559,13 +561,15 @@ export const PaymentManagement = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center hover:bg-surface-variant rounded-full transition-colors cursor-pointer text-on-surface-variant"
+            className="!w-8 !h-8 !p-0 !rounded-full text-on-surface-variant"
           >
             <span className="material-symbols-outlined">close</span>
-          </button>
+          </Button>
         </div>
 
         {/* Modal Body */}
@@ -630,21 +634,25 @@ export const PaymentManagement = ({
                   <span>SELECT TO PAY ({selectedProductIds.length}/{payableProducts.length} selected):</span>
                   {payableProducts.length > 1 && (
                     <div className="flex items-center gap-2">
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setSelectedProductIds(payableProducts.map((p) => p._id))}
-                        className="text-primary hover:underline cursor-pointer"
+                        className="!p-0 text-[10px] text-primary hover:underline hover:!bg-transparent"
                       >
                         Select All
-                      </button>
+                      </Button>
                       <span className="text-outline-variant">•</span>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setSelectedProductIds([])}
-                        className="hover:underline cursor-pointer"
+                        className="!p-0 text-[10px] hover:underline hover:!bg-transparent"
                       >
                         Clear
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -722,14 +730,14 @@ export const PaymentManagement = ({
                               onClick={(e) => e.stopPropagation()}
                               className="w-24"
                             >
-                              <input
+                              <InputFeild
                                 type="number"
                                 min="0"
                                 step="0.01"
                                 value={customSplits[p._id] ?? ""}
                                 onChange={(e) => handleCustomSplitChange(p._id, e.target.value)}
                                 placeholder="Amount"
-                                className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-2 py-1 text-xs font-bold text-on-surface focus:ring-1 focus:ring-primary outline-none"
+                                inputClassName="!bg-surface-container-low !border-outline-variant !rounded-lg !px-2 !py-1 !text-xs font-bold text-on-surface"
                               />
                             </div>
                           )}
@@ -746,28 +754,32 @@ export const PaymentManagement = ({
                       Split Method:
                     </span>
                     <div className="flex items-center gap-1 bg-surface-container-lowest p-0.5 rounded-lg border border-outline-variant/40">
-                      <button
+                      <Button
                         type="button"
+                        variant={splitMode === "proportional" ? "primary" : "ghost"}
+                        size="sm"
                         onClick={() => setSplitMode("proportional")}
-                        className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                        className={`!px-2 !py-1 !rounded-md text-[10px] font-bold ${
                           splitMode === "proportional"
-                            ? "bg-primary text-on-primary shadow-xs"
+                            ? "!bg-primary text-on-primary shadow-xs"
                             : "text-on-surface-variant hover:text-on-surface"
                         }`}
                       >
                         Proportional to Balance
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant={splitMode === "custom" ? "primary" : "ghost"}
+                        size="sm"
                         onClick={() => setSplitMode("custom")}
-                        className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                        className={`!px-2 !py-1 !rounded-md text-[10px] font-bold ${
                           splitMode === "custom"
-                            ? "bg-primary text-on-primary shadow-xs"
+                            ? "!bg-primary text-on-primary shadow-xs"
                             : "text-on-surface-variant hover:text-on-surface"
                         }`}
                       >
                         Custom Split
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -799,10 +811,11 @@ export const PaymentManagement = ({
                   <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                     PAYMENT OPTION
                   </label>
-                  <select
+                  <InputFeild
+                    as="select"
                     value={paymentOption}
                     onChange={(e) => handleOptionChange(e.target.value)}
-                    className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm cursor-pointer"
+                    inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                   >
                     <option value="" disabled>-- Select Payment Option --</option>
                     {availableOptions.map((opt) => (
@@ -810,20 +823,20 @@ export const PaymentManagement = ({
                         {opt.label}
                       </option>
                     ))}
-                  </select>
+                  </InputFeild>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                     AMOUNT (₹)
                   </label>
-                  <input
+                  <InputFeild
                     type="number"
                     step="0.01"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="Enter amount..."
-                    className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm"
+                    inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                   />
                 </div>
               </div>
@@ -833,16 +846,11 @@ export const PaymentManagement = ({
                 <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                   DATE / MONTH / YEAR
                 </label>
-                <input
+                <InputFeild
                   type="date"
                   value={paymentDate}
-                  onClick={(e) => {
-                    try {
-                      e.target.showPicker?.();
-                    } catch (_) {}
-                  }}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm cursor-pointer"
+                  inputClassName="bg-surface-container-low border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface"
                 />
               </div>
 
@@ -851,12 +859,12 @@ export const PaymentManagement = ({
                 <label className="text-[10px] font-black text-on-surface-variant uppercase tracking-widest block">
                   DESCRIPTION / REMARKS
                 </label>
-                <input
+                <InputFeild
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Enter remarks..."
-                  className="w-full bg-surface-container-low border border-outline-variant rounded-xl px-md py-2.5 font-bold text-on-surface focus:ring-2 focus:ring-primary outline-none text-sm"
+                  inputClassName="!bg-surface-container-low !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold text-on-surface !text-sm"
                 />
               </div>
 
@@ -866,8 +874,10 @@ export const PaymentManagement = ({
                   GST OPTION
                 </label>
                 <div className="grid grid-cols-2 gap-sm p-1 bg-surface-container-low border border-outline-variant rounded-xl">
-                  <button
+                  <Button
                     type="button"
+                    variant={!withGst ? "primary" : "ghost"}
+                    size="sm"
                     onClick={() => {
                       setWithGst(false);
                       if (paymentOption === "full") {
@@ -876,16 +886,18 @@ export const PaymentManagement = ({
                         setAmount(balanceDue > 0 ? String(balanceDue) : "");
                       }
                     }}
-                    className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                    className={`!py-2 !rounded-lg font-bold text-xs ${
                       !withGst
-                        ? "bg-primary text-on-primary shadow-sm"
-                        : "text-on-surface hover:bg-surface-variant/50"
+                        ? "!bg-primary text-on-primary shadow-sm"
+                        : "text-on-surface hover:!bg-surface-variant/50"
                     }`}
                   >
                     Without GST
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant={withGst ? "primary" : "ghost"}
+                    size="sm"
                     onClick={() => {
                       setWithGst(true);
                       const withGstFull = totalOrderPrice + orderTaxValue;
@@ -896,14 +908,14 @@ export const PaymentManagement = ({
                         setAmount(withGstFinal > 0 ? String(Math.round(withGstFinal)) : "");
                       }
                     }}
-                    className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                    className={`!py-2 !rounded-lg font-bold text-xs ${
                       withGst
-                        ? "bg-primary text-on-primary shadow-sm"
-                        : "text-on-surface hover:bg-surface-variant/50"
+                        ? "!bg-primary text-on-primary shadow-sm"
+                        : "text-on-surface hover:!bg-surface-variant/50"
                     }`}
                   >
                     With GST
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -917,12 +929,12 @@ export const PaymentManagement = ({
                     <span className="text-[10px] text-amber-600 font-bold">GST Number Required</span>
                   </div>
                   <div className="space-y-2">
-                    <input
+                    <InputFeild
                       type="text"
                       value={gstinInput}
                       onChange={(e) => setGstinInput(e.target.value.toUpperCase())}
                       placeholder="Enter customer GSTIN (e.g. 33AAAAA0000A1Z5)..."
-                      className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-md py-2.5 font-bold font-mono text-on-surface focus:ring-2 focus:ring-primary outline-none text-xs"
+                      inputClassName="!bg-surface-container-lowest !border-outline-variant !rounded-xl !px-md !py-2.5 font-bold font-mono text-on-surface !text-xs"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
@@ -931,15 +943,19 @@ export const PaymentManagement = ({
                       }}
                     />
                     <div className="flex justify-end">
-                      <button
+                      <Button
                         type="button"
+                        variant="primary"
+                        size="sm"
                         onClick={handleAddGstin}
                         disabled={!gstinInput.trim()}
-                        className="px-4 py-1.5 bg-primary text-on-primary text-xs font-bold rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center gap-1 cursor-pointer"
+                        className="!px-4 !py-1.5 !bg-primary text-on-primary text-xs font-bold !rounded-lg shadow-sm"
                       >
-                        <span className="material-symbols-outlined text-[15px]">add</span>
-                        Add
-                      </button>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[15px]">add</span>
+                          Add
+                        </span>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -955,14 +971,16 @@ export const PaymentManagement = ({
                       <span>GSTIN:</span>
                       <div className="flex items-center gap-2">
                         <span className="font-mono">{gstin.trim()}</span>
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={handleEditGstin}
-                          className="text-[10px] text-on-surface-variant hover:text-primary underline cursor-pointer"
+                          className="!p-0 text-[10px] text-on-surface-variant hover:text-primary underline hover:!bg-transparent"
                           title="Change GSTIN"
                         >
                           Edit
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -1050,18 +1068,22 @@ export const PaymentManagement = ({
                           ₹{(Number(p.amount) || 0).toLocaleString()}
                         </span>
                         {/* Direct Invoice button for this individual payment */}
-                        <button
+                        <Button
                           type="button"
+                          variant="ghost"
+                          size="sm"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleGenerateSingleInvoice(p, idx);
                           }}
-                          className="px-2 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer flex items-center gap-1 text-[11px] font-bold border border-primary/20"
+                          className="!px-2 !py-1 !rounded-lg !bg-primary/10 hover:!bg-primary/20 text-primary text-[11px] font-bold !border !border-primary/20"
                           title={`Generate separate invoice for ${badgeInfo.label}`}
                         >
-                          <span className="material-symbols-outlined text-[14px]">receipt_long</span>
-                          <span>Invoice</span>
-                        </button>
+                          <span className="inline-flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">receipt_long</span>
+                            <span>Invoice</span>
+                          </span>
+                        </Button>
                       </div>
                     </div>
                   );
@@ -1075,63 +1097,78 @@ export const PaymentManagement = ({
         <div className="p-md md:p-lg border-t border-outline-variant/30 bg-surface-container-low flex items-center justify-between gap-sm shrink-0">
           <div className="flex items-center gap-2">
             {selectedPayment ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleInvoiceClick}
-                className="px-md py-2 bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5 border border-primary/20 shadow-xs"
+                className="!px-md !py-2 !bg-primary/10 hover:!bg-primary/20 text-primary font-bold text-xs !rounded-xl !border !border-primary/20 shadow-xs"
               >
-                <span className="material-symbols-outlined text-[16px]">receipt_long</span>
-                Generate Invoice: {selectedBadgeInfo?.label} (₹{((Number(selectedPayment.amount) || 0) + (selectedPayment.withGst ? (Number(selectedPayment.gstvalue) || 0) : 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })})
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                  Generate Invoice: {selectedBadgeInfo?.label} (₹{((Number(selectedPayment.amount) || 0) + (selectedPayment.withGst ? (Number(selectedPayment.gstvalue) || 0) : 0)).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })})
+                </span>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleGenerateFullInvoice}
-                className="px-md py-2 bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5 border border-primary/20"
+                className="!px-md !py-2 !bg-primary/10 hover:!bg-primary/20 text-primary font-bold text-xs !rounded-xl !border !border-primary/20"
                 title="Generate complete full invoice for total order amount without history breakdown"
               >
-                <span className="material-symbols-outlined text-[16px]">receipt_long</span>
-                Complete Invoice (₹{displayOrderTotalPrice.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })})
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px]">receipt_long</span>
+                  Complete Invoice (₹{displayOrderTotalPrice.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })})
+                </span>
+              </Button>
             )}
 
             {selectedPayment && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleGenerateFullInvoice}
-                className="px-2.5 py-2 text-on-surface-variant hover:text-primary font-bold text-xs rounded-xl hover:bg-surface-variant transition-all cursor-pointer"
+                className="!px-2.5 !py-2 text-on-surface-variant hover:text-primary font-bold text-xs !rounded-xl hover:!bg-surface-variant"
                 title="Generate complete full invoice without history"
               >
                 Full Invoice
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="flex items-center gap-sm">
             {!isFullyPaid && (
-              <button
+              <Button
                 type="button"
-                disabled={isSubmitting || !paymentOption || parsedAmount <= 0}
+                variant="primary"
+                size="sm"
+                loading={isSubmitting}
+                disabled={!paymentOption || parsedAmount <= 0}
                 onClick={handleSubmit}
-                className="px-lg py-2 bg-primary text-on-primary font-bold text-xs rounded-xl hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="!px-lg !py-2 !bg-primary text-on-primary font-bold text-xs !rounded-xl hover:brightness-110 shadow-sm"
               >
-                {isSubmitting ? (
-                  <span className="w-4 h-4 border-2 border-on-primary border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <span className="material-symbols-outlined text-[16px]">
-                    {isPaidZero ? "payments" : "upgrade"}
-                  </span>
-                )}
-                {actionButtonText}
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  {!isSubmitting && (
+                    <span className="material-symbols-outlined text-[16px]">
+                      {isPaidZero ? "payments" : "upgrade"}
+                    </span>
+                  )}
+                  {actionButtonText}
+                </span>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
-              className="px-md py-2 rounded-xl font-bold text-xs text-on-surface-variant hover:bg-surface-variant transition-colors cursor-pointer"
+              className="!px-md !py-2 !rounded-xl font-bold text-xs text-on-surface-variant hover:!bg-surface-variant"
             >
               Close
-            </button>
+            </Button>
           </div>
         </div>
       </div>

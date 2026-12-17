@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Header from '../../UI/LayoutComponents/Header';
+import Button from '../../UI/Components/Button';
 import { useGetRevenueOrdersQuery } from '../../Redux/Revenue';
 import {
   RevenueAnalyticsChart,
@@ -92,18 +93,20 @@ export const Revenue = () => {
         action={
           <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-medium border border-slate-200/80 shadow-xs">
             {PERIOD_OPTIONS.map((opt) => (
-              <button
+              <Button
                 key={opt.key}
                 type="button"
+                variant={period === opt.key ? 'secondary' : 'ghost'}
+                size="sm"
                 onClick={() => setPeriod(opt.key)}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer outline-none focus:outline-none whitespace-nowrap ${
+                className={`!px-3 !py-1.5 !rounded-lg text-xs whitespace-nowrap ${
                   period === opt.key
-                    ? 'bg-white text-slate-900 font-semibold shadow-xs'
+                    ? '!bg-white text-slate-900 font-semibold shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
         }

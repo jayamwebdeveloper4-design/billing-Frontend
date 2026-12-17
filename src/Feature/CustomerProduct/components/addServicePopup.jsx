@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { ShoppingCart, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
@@ -334,10 +335,10 @@ export const AddServicePopup = ({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
+  return createPortal(
+    <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
       <div
-        className="bg-white rounded-2xl border border-gray-200/90 shadow-2xl w-full max-w-[620px] overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-150"
+        className="bg-white rounded-2xl border border-gray-200/90 shadow-2xl w-full max-w-[620px] overflow-hidden flex flex-col max-h-[90vh] animate-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header (Image 2 style) */}
@@ -639,7 +640,8 @@ export const AddServicePopup = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

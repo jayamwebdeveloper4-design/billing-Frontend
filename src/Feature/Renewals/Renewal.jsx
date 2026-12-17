@@ -26,6 +26,7 @@ import Header from '../../UI/LayoutComponents/Header';
 import SearchBar from '../../UI/Components/SearchBar';
 import Table from '../../UI/Components/Table';
 import Button from '../../UI/Components/Button';
+import InputFeild from '../../UI/Components/InputFeild';
 
 // API Services
 import {
@@ -456,14 +457,16 @@ export const Renewal = () => {
           }
 
           return (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setPayReminder(row)}
-              className={`text-sm font-bold ${statusColor} hover:underline cursor-pointer transition-colors block text-left`}
+              className={`!p-0 text-sm font-bold ${statusColor} hover:underline hover:!bg-transparent text-left`}
               title="Click to record/update payment"
             >
               {statusText}
-            </button>
+            </Button>
           );
         },
       },
@@ -510,8 +513,11 @@ export const Renewal = () => {
           return (
             <div className="inline-flex items-center justify-end gap-2.5">
               {/* View Customer Details */}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Eye}
                 onClick={() => {
                   if (targetCustId) {
                     navigate(`/customers/${targetCustId}`);
@@ -519,15 +525,16 @@ export const Renewal = () => {
                     toast.error('Customer profile not available');
                   }
                 }}
-                className="p-1.5 text-gray-600 hover:text-[#0052cc] rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-600 hover:text-[#0052cc]"
                 title="View Customer Profile"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
+              />
 
               {/* Edit Order */}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Pencil}
                 onClick={() => {
                   if (targetCustId && targetOrderId) {
                     navigate(`/new-order/${targetCustId}/${targetOrderId}`, {
@@ -541,22 +548,21 @@ export const Renewal = () => {
                     toast.error('Order details not found');
                   }
                 }}
-                className="p-1.5 text-gray-600 hover:text-[#0052cc] rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-600 hover:text-[#0052cc]"
                 title="Edit Order"
-              >
-                <Pencil className="w-4 h-4" />
-              </button>
+              />
 
               {/* Quick Renew Button */}
               {!isRenewed && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={RotateCcw}
                   onClick={() => setPayReminder(row)}
-                  className="p-1.5 text-blue-600 hover:text-[#0052cc] rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
+                  className="!p-1.5 text-blue-600 hover:text-[#0052cc] hover:!bg-blue-50"
                   title="Renew Service"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
+                />
               )}
 
               {/* Email Sent / Send Button */}
@@ -569,30 +575,36 @@ export const Renewal = () => {
                   <span>Renewed</span>
                 </span>
               ) : isEmailSent ? (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
+                  icon={Mail}
                   onClick={() => setSendReminder(row)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="!px-3 !h-8 !bg-gray-50 hover:!bg-gray-100 text-gray-700 text-xs font-semibold shadow-2xs whitespace-nowrap shrink-0"
                   title={`Reminder ${reminderLabel || 'Sent'}. Click to view or resend.`}
                 >
-                  <Mail className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                  <span>Sent</span>
-                  {reminderCount > 0 && (
-                    <span className="px-1.5 py-0.5 bg-gray-200/80 text-gray-800 rounded-full text-[10px] font-bold leading-none">
-                      {reminderCount}
-                    </span>
-                  )}
-                </button>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>Sent</span>
+                    {reminderCount > 0 && (
+                      <span className="px-1.5 py-0.5 bg-gray-200/80 text-gray-800 rounded-full text-[10px] font-bold leading-none">
+                        {reminderCount}
+                      </span>
+                    )}
+                  </span>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
+                  icon={Send}
                   onClick={() => setSendReminder(row)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 h-8 rounded-lg border border-[#0052cc]/30 bg-blue-50/50 hover:bg-blue-100/60 text-[#0052cc] text-xs font-semibold shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="!px-3 !h-8 !border-[#0052cc]/30 !bg-blue-50/50 hover:!bg-blue-100/60 text-[#0052cc] text-xs font-semibold shadow-2xs whitespace-nowrap shrink-0"
                   title="Send Renewal Email"
                 >
-                  <Send className="w-3.5 h-3.5 text-[#0052cc] shrink-0" />
-                  <span>Send</span>
-                </button>
+                  Send
+                </Button>
               )}
             </div>
           );
@@ -636,14 +648,16 @@ export const Renewal = () => {
             </div>
 
             {/* Message Templates Button */}
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
+              icon={FileText}
               onClick={() => setIsTemplateModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-800 text-sm font-semibold rounded-xl border border-gray-200 transition-colors shadow-2xs cursor-pointer"
+              className="!rounded-xl border border-gray-200 text-sm font-semibold shadow-2xs"
             >
-              <FileText className="w-4 h-4 text-[#0052cc]" />
-              <span>Message Templates</span>
-            </button>
+              Message Templates
+            </Button>
           </div>
         }
       />
@@ -663,30 +677,30 @@ export const Renewal = () => {
         {/* Filter Controls */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* 1. Active / Deactive Filter */}
-          <div className="relative">
-            <select
+          <div className="w-36">
+            <InputFeild
+              as="select"
               value={deactiveFilter}
               onChange={(e) => setDeactiveFilter(e.target.value)}
-              className="appearance-none bg-white text-gray-800 text-xs md:text-sm font-semibold h-[42px] pl-3.5 pr-8 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs cursor-pointer transition-all"
+              inputClassName="!bg-white text-gray-800 !text-xs md:!text-sm font-semibold !h-[42px] !px-3.5 !py-0 !border-gray-200 !rounded-xl shadow-2xs"
             >
               <option value="active">🟢 Active</option>
               <option value="deactive">🔴 Deactive</option>
-            </select>
-            <ChevronDown className="w-4 h-4 text-gray-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+            </InputFeild>
           </div>
 
           {/* 2. Payment Status Filter (Unpaid / Paid) */}
           {deactiveFilter === 'active' && (
-            <div className="relative">
-              <select
+            <div className="w-36">
+              <InputFeild
+                as="select"
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="appearance-none bg-white text-gray-800 text-xs md:text-sm font-semibold h-[42px] pl-3.5 pr-8 border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-2xs cursor-pointer transition-all"
+                inputClassName="!bg-white text-gray-800 !text-xs md:!text-sm font-semibold !h-[42px] !px-3.5 !py-0 !border-gray-200 !rounded-xl shadow-2xs"
               >
                 <option value="unpaid">🟠 Unpaid</option>
                 <option value="paid">🟢 Paid</option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-gray-500 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+              </InputFeild>
             </div>
           )}
 
@@ -694,17 +708,19 @@ export const Renewal = () => {
           {(deactiveFilter !== 'active' ||
             paymentFilter !== 'unpaid' ||
             searchQuery !== '') && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setDeactiveFilter('active');
                 setPaymentFilter('unpaid');
                 setSearchQuery('');
               }}
-              className="h-[42px] px-3.5 rounded-xl border border-gray-200 bg-white hover:bg-red-50 hover:text-red-600 text-gray-600 text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
+              className="!h-[42px] !px-3.5 !rounded-xl hover:!bg-red-50 hover:text-red-600 text-gray-600 text-xs font-semibold shadow-2xs"
             >
               Reset
-            </button>
+            </Button>
           )}
         </div>
       </div>

@@ -19,6 +19,7 @@ import Table from "../../../UI/Components/Table";
 import Button from "../../../UI/Components/Button";
 import SearchBar from "../../../UI/Components/SearchBar";
 import Header from "../../../UI/LayoutComponents/Header";
+import InputFeild from "../../../UI/Components/InputFeild";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -472,23 +473,19 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
 
           <form onSubmit={applyDateFilters} className="flex flex-wrap items-center gap-2.5">
           <div className="w-36">
-            <select
+            <InputFeild
+              as="select"
               value={dateFilters.month}
               onChange={(e) =>
                 setDateFilters((curr) => ({ ...curr, month: e.target.value }))
               }
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-            >
-              {monthOptions.map((month) => (
-                <option key={month.value} value={month.value}>
-                  {month.label}
-                </option>
-              ))}
-            </select>
+              options={monthOptions}
+              inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
+            />
           </div>
 
           <div className="w-24">
-            <input
+            <InputFeild
               type="number"
               min="2020"
               max="2035"
@@ -497,7 +494,7 @@ export const ProjectTimesheets = ({ view, searchTerm, onSearchTermChange }) => {
                 setDateFilters((curr) => ({ ...curr, year: e.target.value }))
               }
               placeholder="Year"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+              inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
             />
           </div>
 

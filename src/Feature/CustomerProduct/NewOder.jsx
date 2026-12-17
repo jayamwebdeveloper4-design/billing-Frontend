@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,6 +14,9 @@ import {
 import toast from 'react-hot-toast';
 
 import Button from '../../UI/Components/Button';
+import InputFeild from '../../UI/Components/InputFeild';
+import Table from '../../UI/Components/Table';
+import Header from '../../UI/LayoutComponents/Header';
 import AddServicePopup from './components/addServicePopup';
 import PaymentManagement from '../../components/PaymentMenagement';
 import { useGetCustomerByIdQuery } from '../../Redux/Customer';
@@ -67,9 +70,21 @@ export const NewOder = () => {
   const [domainUrl, setDomainUrl] = useState('');
   const [services, setServices] = useState([]);
 
-  // Popup modal state - false by default in edit mode, true for new order
-  const [isPopupOpen, setIsPopupOpen] = useState(!isEditMode);
+  // Popup modal state - open after page loads/animates in new order mode
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
+  const hasAutoOpenedPopupRef = useRef(false);
+
+  useEffect(() => {
+    if (isEditMode || isCustomerLoading || isOrderLoading || hasAutoOpenedPopupRef.current) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      hasAutoOpenedPopupRef.current = true;
+      setIsPopupOpen(true);
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [isEditMode, isCustomerLoading, isOrderLoading]);
 
   // Payment management modal after order creation or directly from edit mode
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -372,26 +387,25 @@ export const NewOder = () => {
   return (
     <div className="max-w-6xl mx-auto p-2 space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-4">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="mt-1 w-9 h-9 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-700 transition-colors shadow-2xs cursor-pointer"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            {isEditMode ? 'Edit Order' : 'Create New Service'} - {customerName}
-          </h1>
-          <p className="text-sm text-gray-500 font-medium mt-0.5">
-            <span className="text-[#0052cc] font-semibold">{customerName}</span> •{' '}
-            {isEditMode
-              ? 'Update services, domain name, dates, and pricing'
-              : 'Configure domain name and select variants'}
-          </p>
-        </div>
-      </div>
+      <Header
+        title={`${isEditMode ? 'Edit Order' : 'Create New Service'} - ${customerName}`}
+        subtitle={`${customerName} • ${
+          isEditMode
+            ? 'Update services, domain name, dates, and pricing'
+            : 'Configure domain name and select variants'
+        }`}
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            icon={ArrowLeft}
+            onClick={() => navigate(-1)}
+          >
+            Back
+          </Button>
+        }
+      />
 
       {/* Card 1: Start Date & Domain Name */}
       <div className="bg-white rounded-xl border border-gray-200/90 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -399,23 +413,23 @@ export const NewOder = () => {
           <label className="block text-[11px] font-bold text-[#0052cc] uppercase tracking-wider mb-2 select-none">
             START DATE <span className="text-red-500">*</span>
           </label>
-          <input
+          <InputFeild
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full h-[42px] bg-[#f8f9fb] border border-[#c3c6d6] rounded-lg px-4 text-sm font-semibold text-gray-900 outline-none focus:bg-white focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/15 transition-all cursor-pointer"
+            inputClassName="h-[42px] px-4 font-semibold text-gray-900"
           />
         </div>
         <div>
           <label className="block text-[11px] font-bold text-[#0052cc] uppercase tracking-wider mb-2 select-none">
             DOMAIN URL / NAME <span className="text-red-500">*</span>
           </label>
-          <input
+          <InputFeild
             type="text"
             placeholder="example.com (no www.)"
             value={domainUrl}
             onChange={(e) => setDomainUrl(e.target.value)}
-            className="w-full h-[42px] bg-[#f8f9fb] border border-[#c3c6d6] rounded-lg px-4 text-sm font-semibold text-gray-900 outline-none focus:bg-white focus:border-[#0052cc] focus:ring-2 focus:ring-[#0052cc]/15 transition-all"
+            inputClassName="h-[42px] px-4 font-semibold text-gray-900"
           />
         </div>
       </div>
@@ -441,132 +455,130 @@ export const NewOder = () => {
         </div>
 
         {/* Table Section */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[650px]">
-            <thead>
-              <tr className="border-b border-gray-200/70 bg-[#f8f9fb]/80 text-[10px] font-bold uppercase tracking-wider text-gray-500">
-                <th className="py-3 px-5">SERVICES</th>
-                <th className="py-3 px-5">VARIANT</th>
-                <th className="py-3 px-5 text-center">QTY</th>
-                <th className="py-3 px-5">TOTAL PRICE</th>
-                <th className="py-3 px-5 text-right">ACTION</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {services.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan="5"
-                    className="py-12 px-5 text-center text-xs italic text-gray-500 font-medium"
+        <Table
+          data={services}
+          keyField="_id"
+          emptyMessage="No products added to this order shopping cart."
+          className="!border-0 !rounded-none !shadow-none [&_table]:!min-w-[650px]"
+          columns={[
+            {
+              key: 'product',
+              label: 'SERVICES',
+              render: (item, idx) => (
+                <div className="text-sm font-bold text-gray-900">
+                  <div className="flex items-center gap-2">
+                    <span>{item.product}</span>
+                    {item.deactive && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 uppercase tracking-wider">
+                        Deactive
+                      </span>
+                    )}
+                  </div>
+                  {isServiceModified(item) && (
+                    <div className="mt-2 flex flex-col items-start gap-1.5 min-w-[220px]">
+                      <span
+                        className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
+                          (Number(item.price) || 0) * (Number(item.quantity) || 1) >
+                          (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {(Number(item.price) || 0) * (Number(item.quantity) || 1) >
+                        (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
+                          ? 'Upgrade'
+                          : 'Downgrade (Next Cycle)'}
+                      </span>
+                      <InputFeild
+                        type="text"
+                        placeholder="Reason for change (required)..."
+                        value={item.modificationReason || ''}
+                        onChange={(e) => handleReasonChange(idx, e.target.value)}
+                        className="min-w-[220px] max-w-xs"
+                        inputClassName="!h-8 !px-2.5 !py-0 !text-xs font-medium text-gray-900 !rounded-md"
+                      />
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: 'variant',
+              label: 'VARIANT',
+              render: (item) => (
+                <span className="text-xs text-gray-600 font-medium whitespace-pre-wrap">
+                  {item.variant || '-'}
+                </span>
+              ),
+            },
+            {
+              key: 'quantity',
+              label: 'QTY',
+              align: 'center',
+              render: (item) => (
+                <span className="text-xs font-bold text-gray-900">{item.quantity || 1}</span>
+              ),
+            },
+            {
+              key: 'price',
+              label: 'TOTAL PRICE',
+              render: (item, idx) => (
+                <div className="w-28">
+                  <InputFeild
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={item.price !== undefined ? item.price : ''}
+                    onChange={(e) => handlePriceChange(idx, e.target.value)}
+                    leftElement={<span className="text-gray-500 font-bold text-xs">₹</span>}
+                    inputClassName="!h-8 !px-2 !py-0 font-bold !text-xs text-gray-900 !rounded"
+                  />
+                </div>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'ACTION',
+              align: 'right',
+              render: (item, idx) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleToggleDeactive(idx)}
+                    title={item.deactive ? 'Activate Service' : 'Deactivate Service'}
+                    className={`!px-2 !py-1 text-[11px] font-bold !rounded-md ${
+                      item.deactive
+                        ? '!bg-red-50 text-red-700 hover:!bg-red-100 border border-red-200'
+                        : '!bg-gray-100 text-gray-600 hover:!bg-gray-200'
+                    }`}
                   >
-                    No products added to this order shopping cart.
-                  </td>
-                </tr>
-              ) : (
-                services.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50/60 transition-colors">
-                    {/* Service Name */}
-                    <td className="py-3.5 px-5 text-sm font-bold text-gray-900">
-                      <div className="flex items-center gap-2">
-                        <span>{item.product}</span>
-                        {item.deactive && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200 uppercase tracking-wider">
-                            Deactive
-                          </span>
-                        )}
-                      </div>
-                      {isServiceModified(item) && (
-                        <div className="mt-2 flex flex-col items-start gap-1.5 min-w-[220px]">
-                          <span
-                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
-                              (Number(item.price) || 0) * (Number(item.quantity) || 1) >
-                              (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            }`}
-                          >
-                            {(Number(item.price) || 0) * (Number(item.quantity) || 1) >
-                            (Number(item.originalPrice) || 0) * (Number(item.originalQuantity) || 1)
-                              ? 'Upgrade'
-                              : 'Downgrade (Next Cycle)'}
-                          </span>
-                          <input
-                            type="text"
-                            placeholder="Reason for change (required)..."
-                            value={item.modificationReason || ''}
-                            onChange={(e) => handleReasonChange(idx, e.target.value)}
-                            className="block w-full min-w-[220px] max-w-xs h-8 px-2.5 text-xs font-medium text-gray-900 bg-[#f8f9fb] border border-[#c3c6d6] rounded-md focus:bg-white focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]/20 outline-none"
-                          />
-                        </div>
-                      )}
-                    </td>
-
-                    {/* Variant */}
-                    <td className="py-3.5 px-5 text-xs text-gray-600 font-medium whitespace-pre-wrap">
-                      {item.variant || '-'}
-                    </td>
-
-                    {/* Quantity */}
-                    <td className="py-3.5 px-5 text-xs font-bold text-gray-900 text-center">
-                      {item.quantity || 1}
-                    </td>
-
-                    {/* Total Price (Editable) */}
-                    <td className="py-3.5 px-5">
-                      <div className="relative w-28">
-                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-xs">
-                          ₹
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="any"
-                          value={item.price !== undefined ? item.price : ''}
-                          onChange={(e) => handlePriceChange(idx, e.target.value)}
-                          className="w-full h-8 pl-6 pr-2 bg-[#f8f9fb] border border-gray-300 rounded font-bold text-xs text-gray-900 outline-none focus:bg-white focus:border-[#0052cc] focus:ring-1 focus:ring-[#0052cc]"
-                        />
-                      </div>
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3.5 px-5 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleDeactive(idx)}
-                          title={item.deactive ? 'Activate Service' : 'Deactivate Service'}
-                          className={`px-2 py-1 text-[11px] font-bold rounded-md transition-colors cursor-pointer ${
-                            item.deactive
-                              ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200'
-                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                          }`}
-                        >
-                          {item.deactive ? 'Inactive' : 'Active'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditService(idx)}
-                          title="Edit"
-                          className="p-1.5 text-gray-500 hover:text-[#0052cc] hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteService(idx)}
-                          title="Delete"
-                          className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    {item.deactive ? 'Inactive' : 'Active'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={Pencil}
+                    onClick={() => handleOpenEditService(idx)}
+                    title="Edit"
+                    className="!p-1.5 text-gray-500 hover:text-[#0052cc] hover:!bg-blue-50 !rounded-md"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={Trash2}
+                    onClick={() => handleDeleteService(idx)}
+                    title="Delete"
+                    className="!p-1.5 text-gray-500 hover:text-red-600 hover:!bg-red-50 !rounded-md"
+                  />
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
 
       {/* Card 3: Summary / Action Buttons */}

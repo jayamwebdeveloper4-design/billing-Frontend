@@ -1,5 +1,6 @@
 import React from 'react';
 import SideBarMenus from './SideBarMenus';
+import Button from '../UI/Components/Button';
 
 const Sidebar = ({
   isSidebarOpen,
@@ -25,11 +26,13 @@ const Sidebar = ({
         } ${isCollapsed ? 'lg:w-20 w-64' : 'w-64'}`}
       >
         {/* Desktop Collapse / Expand Toggle Button on Sidebar Border */}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => setIsCollapsed((prev) => !prev)}
           title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-          className="hidden lg:flex items-center justify-center absolute -right-3.5 top-5 w-7 h-7 rounded-full bg-surface-container-lowest border border-outline-variant shadow-sm text-on-surface-variant hover:text-primary hover:border-primary/40 hover:scale-110 active:scale-95 transition-all duration-200 cursor-pointer z-40"
+          className="hidden lg:flex !p-0 absolute -right-3.5 top-5 !w-7 !h-7 !rounded-full !bg-surface-container-lowest !border-outline-variant shadow-sm text-on-surface-variant hover:text-primary hover:border-primary/40 z-40"
         >
           <span
             className={`material-symbols-outlined text-[18px] transition-transform duration-300 ${
@@ -38,7 +41,7 @@ const Sidebar = ({
           >
             chevron_left
           </span>
-        </button>
+        </Button>
         <div
           className={`px-md mb-xl flex items-center ${
             isCollapsed ? 'lg:justify-center justify-between' : 'justify-between'
@@ -60,12 +63,15 @@ const Sidebar = ({
             B
           </div>
 
-          <button
-            className="lg:hidden p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full"
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="lg:hidden !p-xs text-on-surface-variant hover:!bg-surface-container-low !rounded-full"
             onClick={() => setIsSidebarOpen(false)}
           >
             <span className="material-symbols-outlined">close</span>
-          </button>
+          </Button>
         </div>
 
         <SideBarMenus
@@ -74,20 +80,25 @@ const Sidebar = ({
         />
 
         <div className="mt-auto px-md pt-gutter border-t border-outline-variant space-y-sm">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={onLogout}
             title={isCollapsed ? 'Logout' : ''}
-            className={`w-full flex items-center gap-md text-error font-bold hover:bg-error/10 transition-all rounded-lg group cursor-pointer mb-2 ${
-              isCollapsed ? 'lg:justify-center lg:py-md px-md py-sm' : 'px-md py-sm'
+            className={`w-full !justify-start text-error font-bold hover:!bg-error/10 !rounded-lg group mb-2 ${
+              isCollapsed ? 'lg:!justify-center lg:py-md px-md py-sm' : 'px-md py-sm'
             }`}
           >
-            <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">
-              logout
+            <span className="inline-flex items-center gap-md">
+              <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">
+                logout
+              </span>
+              <span className={`font-body-md text-body-md whitespace-nowrap ${isCollapsed ? 'lg:hidden' : ''}`}>
+                Logout
+              </span>
             </span>
-            <span className={`font-body-md text-body-md whitespace-nowrap ${isCollapsed ? 'lg:hidden' : ''}`}>
-              Logout
-            </span>
-          </button>
+          </Button>
         </div>
       </aside>
     </>

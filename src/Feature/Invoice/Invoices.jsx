@@ -16,6 +16,7 @@ import Header from '../../UI/LayoutComponents/Header';
 import Table from '../../UI/Components/Table';
 import Button from '../../UI/Components/Button';
 import SearchBar from '../../UI/Components/SearchBar';
+import InputFeild from '../../UI/Components/InputFeild';
 
 // Redux RTK Query for Invoice
 import {
@@ -385,36 +386,39 @@ export const Invoices = () => {
           return (
             <div className="inline-flex items-center justify-end gap-1.5">
               {/* Preview Button */}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Eye}
                 onClick={() => handleOpenViewModal(inv)}
-                className="p-1.5 text-gray-500 hover:text-[#0052cc] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-500 hover:text-[#0052cc] hover:!bg-blue-50"
                 title="View PDF Preview"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
+              />
 
               {/* Download Button */}
-              <button
+              <Button
                 type="button"
-                disabled={isDownloadingThis}
+                variant="ghost"
+                size="sm"
+                icon={Download}
+                loading={isDownloadingThis}
                 onClick={() => handleDownloadPdf(inv)}
-                className="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="!p-1.5 text-gray-500 hover:text-emerald-700 hover:!bg-emerald-50"
                 title="Download PDF"
-              >
-                <Download className="w-4 h-4" />
-              </button>
+              />
 
               {/* Share / Email Button */}
-              <button
+              <Button
                 type="button"
-                disabled={emailingId === invId}
+                variant="ghost"
+                size="sm"
+                icon={Mail}
+                loading={emailingId === invId}
                 onClick={() => handleEmailInvoice(inv)}
-                className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="!p-1.5 text-gray-500 hover:text-blue-600 hover:!bg-blue-50"
                 title="Share via Email"
-              >
-                <Mail className="w-4 h-4" />
-              </button>
+              />
             </div>
           );
         },
@@ -458,59 +462,68 @@ export const Invoices = () => {
         {/* Filter Dropdowns */}
         <div className="flex flex-wrap items-center gap-3">
           {/* GST Type Filter */}
-          <select
-            value={typeFilter}
-            onChange={(e) => {
-              setTypeFilter(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-10 bg-white border border-gray-200 rounded-xl px-3 text-xs md:text-sm font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-xs cursor-pointer"
-          >
-            <option value="all">All Invoice Types</option>
-            <option value="withGST">With GST (TAX)</option>
-            <option value="withoutGST">Without GST (Commercial)</option>
-          </select>
+          <div className="w-48">
+            <InputFeild
+              as="select"
+              value={typeFilter}
+              onChange={(e) => {
+                setTypeFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              inputClassName="!h-10 !bg-white !border-gray-200 !rounded-xl !px-3 !py-0 text-xs md:text-sm font-medium text-gray-700 shadow-xs"
+            >
+              <option value="all">All Invoice Types</option>
+              <option value="withGST">With GST (TAX)</option>
+              <option value="withoutGST">Without GST (Commercial)</option>
+            </InputFeild>
+          </div>
 
           {/* Month Filter */}
-          <select
-            value={selectedMonth}
-            onChange={(e) => {
-              setSelectedMonth(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-10 bg-white border border-gray-200 rounded-xl px-3 text-xs md:text-sm font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-xs cursor-pointer"
-          >
-            <option value="all">All Months</option>
-            <option value="01">January</option>
-            <option value="02">February</option>
-            <option value="03">March</option>
-            <option value="04">April</option>
-            <option value="05">May</option>
-            <option value="06">June</option>
-            <option value="07">July</option>
-            <option value="08">August</option>
-            <option value="09">September</option>
-            <option value="10">October</option>
-            <option value="11">November</option>
-            <option value="12">December</option>
-          </select>
+          <div className="w-36">
+            <InputFeild
+              as="select"
+              value={selectedMonth}
+              onChange={(e) => {
+                setSelectedMonth(e.target.value);
+                setCurrentPage(1);
+              }}
+              inputClassName="!h-10 !bg-white !border-gray-200 !rounded-xl !px-3 !py-0 text-xs md:text-sm font-medium text-gray-700 shadow-xs"
+            >
+              <option value="all">All Months</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </InputFeild>
+          </div>
 
           {/* Year Filter */}
-          <select
-            value={selectedYear}
-            onChange={(e) => {
-              setSelectedYear(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-10 bg-white border border-gray-200 rounded-xl px-3 text-xs md:text-sm font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-xs cursor-pointer"
-          >
-            <option value="all">All Years</option>
-            {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 3 + i).map((y) => (
-              <option key={y} value={String(y)}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <div className="w-28">
+            <InputFeild
+              as="select"
+              value={selectedYear}
+              onChange={(e) => {
+                setSelectedYear(e.target.value);
+                setCurrentPage(1);
+              }}
+              inputClassName="!h-10 !bg-white !border-gray-200 !rounded-xl !px-3 !py-0 text-xs md:text-sm font-medium text-gray-700 shadow-xs"
+            >
+              <option value="all">All Years</option>
+              {Array.from({ length: 7 }, (_, i) => new Date().getFullYear() - 3 + i).map((y) => (
+                <option key={y} value={String(y)}>
+                  {y}
+                </option>
+              ))}
+            </InputFeild>
+          </div>
         </div>
       </div>
 
@@ -627,14 +640,15 @@ export const Invoices = () => {
                   </Button>
                 )}
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={X}
                   onClick={handleCloseViewModal}
-                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                  className="!p-2 text-gray-400 hover:text-gray-700"
                   title="Close preview"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                />
               </div>
             </div>
 

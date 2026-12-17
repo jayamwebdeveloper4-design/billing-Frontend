@@ -107,15 +107,7 @@ export const Product = () => {
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) return products;
     const q = searchQuery.toLowerCase().trim();
-    return products.filter(
-      (cat) =>
-        cat.name?.toLowerCase().includes(q) ||
-        cat.subCategories?.some(
-          (sc) =>
-            sc.name?.toLowerCase().includes(q) ||
-            sc.plans?.some((p) => p.name?.toLowerCase().includes(q))
-        )
-    );
+    return products.filter((cat) => cat.name?.toLowerCase().includes(q));
   }, [products, searchQuery]);
 
   // Open Add Category Modal
@@ -200,37 +192,41 @@ export const Product = () => {
   // Breadcrumb Trail Component
   const Breadcrumbs = () => (
     <nav className="flex items-center gap-1.5 text-xs md:text-sm font-semibold text-gray-500 mb-4 flex-wrap">
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
+        icon={Folder}
         onClick={() => {
           setNavigationLevel('categories');
           setSelectedCategoryId(null);
           setSelectedSubCategoryId(null);
         }}
-        className={`hover:text-blue-600 transition-colors flex items-center gap-1 cursor-pointer ${
-          activeLevel === 'categories' ? 'text-blue-700 font-bold' : ''
+        className={`!px-1.5 !py-1 hover:text-blue-600 ${
+          activeLevel === 'categories' ? 'text-blue-700 font-bold' : 'text-gray-500'
         }`}
       >
-        <Folder className="w-4 h-4 text-blue-600" />
         Categories Catalog
-      </button>
+      </Button>
 
       {(activeLevel === 'subcategories' || activeLevel === 'plans') && selectedCategory && (
         <>
           <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={FolderTree}
             onClick={() => {
               setNavigationLevel('subcategories');
               setSelectedSubCategoryId(null);
             }}
-            className={`hover:text-blue-600 transition-colors flex items-center gap-1 cursor-pointer ${
-              activeLevel === 'subcategories' ? 'text-blue-700 font-bold' : ''
+            className={`!px-1.5 !py-1 hover:text-blue-600 ${
+              activeLevel === 'subcategories' ? 'text-blue-700 font-bold' : 'text-gray-500'
             }`}
           >
-            <FolderTree className="w-4 h-4 text-indigo-600" />
             {selectedCategory.name}
-          </button>
+          </Button>
         </>
       )}
 
@@ -315,22 +311,22 @@ export const Product = () => {
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
           <Button
             variant="outline"
             size="sm"
             icon={FolderTree}
             onClick={() => handleDrillToSubCategories(row)}
-            className="text-blue-700 hover:bg-blue-50 border-blue-200"
+            className="text-blue-700 hover:bg-blue-50 border-blue-200 whitespace-nowrap"
           >
-            Manage Sub-Categories ({row.subCategories?.length || 0})
+            Sub-Categories ({row.subCategories?.length || 0})
           </Button>
           <Button
             variant="ghost"
             size="sm"
             icon={Pencil}
             onClick={() => handleOpenEditCategory(row)}
-            className="text-gray-600 hover:text-blue-600"
+            className="text-gray-600 hover:text-blue-600 whitespace-nowrap"
           >
             Rename
           </Button>
@@ -339,7 +335,7 @@ export const Product = () => {
             size="sm"
             icon={Trash2}
             onClick={() => setCategoryToDelete(row)}
-            className="text-gray-500 hover:text-red-600"
+            className="text-gray-500 hover:text-red-600 whitespace-nowrap"
           >
             Delete
           </Button>
@@ -370,7 +366,7 @@ export const Product = () => {
             <SearchBar
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder="Search category, sub-category, or plan..."
+              placeholder="Search category by name..."
               className="max-w-md w-full"
             />
             <div className="text-xs font-semibold text-gray-500 flex items-center gap-2 self-end sm:self-center">
@@ -427,13 +423,14 @@ export const Product = () => {
                   <p className="text-xs text-gray-500 font-medium">Top-level product group</p>
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={X}
                 onClick={() => setIsCategoryModalOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+                className="!p-1.5 text-gray-400 hover:text-gray-600"
+              />
             </div>
 
             <form onSubmit={handleSaveCategory} className="p-6 space-y-4">

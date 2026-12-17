@@ -18,6 +18,7 @@ import Table from "../../../UI/Components/Table";
 import Button from "../../../UI/Components/Button";
 import SearchBar from "../../../UI/Components/SearchBar";
 import Header from "../../../UI/LayoutComponents/Header";
+import InputFeild from "../../../UI/Components/InputFeild";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -364,23 +365,19 @@ export const TimesheetDetailsPage = ({ view, entityId }) => {
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-4 bg-white rounded-xl border border-gray-200/80 shadow-xs">
         <form onSubmit={applyFilters} className="flex flex-wrap items-center gap-2.5">
           <div className="w-36">
-            <select
+            <InputFeild
+              as="select"
               value={dateFilters.month}
               onChange={(e) =>
                 setDateFilters((curr) => ({ ...curr, month: e.target.value }))
               }
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-            >
-              {monthOptions.map((month) => (
-                <option key={month.value} value={month.value}>
-                  {month.label}
-                </option>
-              ))}
-            </select>
+              options={monthOptions}
+              inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
+            />
           </div>
 
           <div className="w-24">
-            <input
+            <InputFeild
               type="number"
               min="2020"
               max="2035"
@@ -389,7 +386,7 @@ export const TimesheetDetailsPage = ({ view, entityId }) => {
                 setDateFilters((curr) => ({ ...curr, year: e.target.value }))
               }
               placeholder="Year"
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+              inputClassName="!py-2 !px-3 !text-xs font-semibold text-gray-700 !bg-white !border-gray-300"
             />
           </div>
 
@@ -453,45 +450,50 @@ export const TimesheetDetailsPage = ({ view, entityId }) => {
           {isExpenseBreakdownVisible && (
             <div className="pt-2 border-t border-gray-100">
               {employeeCosts.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-gray-200 text-gray-500 font-bold uppercase text-[10px]">
-                        <th className="py-2.5 px-3">Staff Member</th>
-                        <th className="py-2.5 px-3 text-right">Project Hours</th>
-                        <th className="py-2.5 px-3 text-right">Allocated Expense</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {employeeCosts.map((emp) => (
-                        <tr key={emp.employeeId} className="hover:bg-gray-50/60">
-                          <td className="py-2.5 px-3 font-semibold text-gray-800">
-                            {emp.name}
-                          </td>
-                          <td className="py-2.5 px-3 text-right text-gray-600">
+                <div className="space-y-2">
+                  <Table
+                    keyField="employeeId"
+                    data={employeeCosts}
+                    columns={[
+                      {
+                        key: "name",
+                        label: "Staff Member",
+                        render: (emp) => (
+                          <span className="font-semibold text-gray-800">{emp.name}</span>
+                        ),
+                      },
+                      {
+                        key: "hours",
+                        label: "Project Hours",
+                        align: "right",
+                        render: (emp) => (
+                          <span className="text-gray-600">
                             {Number(emp.hours || 0).toFixed(2)} hrs
-                          </td>
-                          <td className="py-2.5 px-3 text-right font-bold text-gray-900">
+                          </span>
+                        ),
+                      },
+                      {
+                        key: "amount",
+                        label: "Allocated Expense",
+                        align: "right",
+                        render: (emp) => (
+                          <span className="font-bold text-gray-900">
                             {emp.amount === null
                               ? "Salary not set"
                               : currencyFormatter.format(emp.amount)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="border-t-2 border-gray-200 font-bold text-gray-900 text-xs">
-                        <td className="py-3 px-3" colSpan="2">
-                          Total Project Expense
-                        </td>
-                        <td className="py-3 px-3 text-right text-emerald-700 font-extrabold text-sm">
-                          {expenseAmount === null
-                            ? "Set employee salary to calculate"
-                            : currencyFormatter.format(expenseAmount)}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
+                  <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-900">
+                    <span>Total Project Expense</span>
+                    <span className="text-emerald-700 font-extrabold text-sm">
+                      {expenseAmount === null
+                        ? "Set employee salary to calculate"
+                        : currencyFormatter.format(expenseAmount)}
+                    </span>
+                  </div>
                 </div>
               ) : isLoading ? (
                 <p className="text-xs text-gray-500 py-3">Loading employee cost calculations...</p>

@@ -1,6 +1,7 @@
 import React from "react";
 import { X, Download } from "lucide-react";
 import Button from "../../../UI/Components/Button";
+import Table from "../../../UI/Components/Table";
 
 // Number to Words Converter (English)
 const numberToWords = (num) => {
@@ -61,13 +62,14 @@ export const Detials = ({ selectedProforma, onClose, onDownloadPdf }) => {
               Date: {selectedProforma.date ? new Date(selectedProforma.date).toLocaleDateString("en-GB") : "—"}
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!p-1.5 text-gray-400 hover:text-gray-600"
+          />
         </div>
 
         {/* Customer Information */}
@@ -102,33 +104,41 @@ export const Detials = ({ selectedProforma, onClose, onDownloadPdf }) => {
         </div>
 
         {/* Items Table */}
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="bg-gray-50 text-gray-600 font-bold border-b border-gray-200">
-                <th className="p-3">#</th>
-                <th className="p-3">Service Details</th>
-                <th className="p-3 text-right">Price</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {(selectedProforma.items || []).map((item, idx) => (
-                <tr key={idx}>
-                  <td className="p-3 text-gray-500">{idx + 1}</td>
-                  <td
-                    className="p-3 font-medium text-gray-900"
-                    dangerouslySetInnerHTML={{
-                      __html: formatParticularsForDisplay(item.Particulars),
-                    }}
-                  />
-                  <td className="p-3 text-right font-bold text-gray-900 whitespace-nowrap">
-                    ₹ {Number(item.price).toLocaleString("en-IN")}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table
+          data={selectedProforma.items || []}
+          keyField="_id"
+          className="[&_table]:!min-w-0 [&_tr]:!h-auto [&_th]:!p-3 [&_td]:!p-3"
+          columns={[
+            {
+              key: "index",
+              label: "#",
+              width: "48px",
+              render: (_item, idx) => <span className="text-gray-500">{idx + 1}</span>,
+            },
+            {
+              key: "Particulars",
+              label: "Service Details",
+              render: (item) => (
+                <div
+                  className="font-medium text-gray-900 text-xs"
+                  dangerouslySetInnerHTML={{
+                    __html: formatParticularsForDisplay(item.Particulars),
+                  }}
+                />
+              ),
+            },
+            {
+              key: "price",
+              label: "Price",
+              align: "right",
+              render: (item) => (
+                <span className="font-bold text-gray-900 whitespace-nowrap">
+                  ₹ {Number(item.price).toLocaleString("en-IN")}
+                </span>
+              ),
+            },
+          ]}
+        />
 
         {/* Description */}
         {selectedProforma.description && (

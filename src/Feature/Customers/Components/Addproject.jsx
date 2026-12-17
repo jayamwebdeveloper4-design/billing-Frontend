@@ -225,14 +225,15 @@ export const Addproject = ({
                     </p>
                   </div>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={X}
                   onClick={handleClose}
                   disabled={isLoading}
-                  className="w-8 h-8 flex items-center justify-center hover:bg-gray-200 rounded-full text-gray-500 cursor-pointer transition-colors disabled:cursor-not-allowed"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                  className="!w-8 !h-8 !p-0 !rounded-full text-gray-500 hover:!bg-gray-200"
+                />
               </div>
 
               {/* Modal Form Body */}
@@ -313,15 +314,17 @@ export const Addproject = ({
                   onChange={handleChange}
                   placeholder="e.g. 50000"
                   leftElement={
-                    <select
+                    <InputFeild
+                      as="select"
                       name="currency"
                       value={formData.Budget.currency}
                       onChange={handleChange}
-                      className="bg-transparent font-bold text-xs text-gray-700 outline-none pr-1.5 border-r border-gray-300 cursor-pointer py-1"
+                      className="!w-auto"
+                      inputClassName="!bg-transparent font-bold !text-xs text-gray-700 !border-0 !border-r !border-gray-300 !rounded-none !pl-0 !pr-1.5 !py-1"
                     >
                       <option value="₹">₹ (INR)</option>
                       <option value="$">$ (USD)</option>
-                    </select>
+                    </InputFeild>
                   }
                 />
 

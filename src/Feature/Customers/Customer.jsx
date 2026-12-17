@@ -112,28 +112,30 @@ export const Customer = () => {
         cellClassName: 'text-right',
         render: (row) => (
           <div className="inline-flex items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              icon={Pencil}
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/customers/${row._id}`);
               }}
-              className="p-1.5 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
+              className="!p-1.5 text-gray-500 hover:text-blue-600 hover:!bg-blue-50"
               title="Edit Customer"
-            >
-              <Pencil className="w-4 h-4" />
-            </button>
-            <button
+            />
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              icon={Trash2}
               onClick={(e) => {
                 e.stopPropagation();
                 setDeleteTarget(row);
               }}
-              className="p-1.5 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+              className="!p-1.5 text-gray-500 hover:text-red-600 hover:!bg-red-50"
               title="Delete Customer"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
+            />
           </div>
         ),
       },

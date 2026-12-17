@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useRequestLoginOtpMutation, useVerifyLoginOtpMutation } from "../Redux/User";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
+import Button from "../UI/Components/Button";
+import InputFeild from "../UI/Components/InputFeild";
 
 const OTP_LENGTH = 6;
 const OTP_EXPIRY_SECONDS = Number(import.meta.env.VITE_OTP_EXPIRY_SECONDS) || 300; // Configurable via .env
@@ -222,44 +224,40 @@ const Login = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
-                    Admin Email Address
-                  </label>
-                  <div className="relative flex items-center">
-                    <span className="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-xl pointer-events-none">
+                <InputFeild
+                  label="Admin Email Address"
+                  type="email"
+                  required
+                  autoFocus
+                  placeholder="name@jayamwebsolutions.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading}
+                  leftElement={
+                    <span className="material-symbols-outlined text-on-surface-variant text-xl pointer-events-none">
                       mail
                     </span>
-                    <input
-                      type="email"
-                      required
-                      autoFocus
-                      placeholder="name@jayamwebsolutions.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      disabled={loading}
-                      className="w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant rounded-xl text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all disabled:opacity-50"
-                    />
-                  </div>
-                </div>
+                  }
+                  inputClassName="!py-3 !bg-surface-container-low !border-outline-variant !rounded-xl !text-sm text-on-surface placeholder:text-on-surface-variant/50"
+                />
 
-                <button
+                <Button
                   type="submit"
-                  disabled={loading || !email.trim()}
-                  className="w-full py-3.5 px-4 bg-primary text-white rounded-xl font-semibold text-sm shadow-md hover:bg-primary/95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  variant="primary"
+                  size="lg"
+                  loading={loading}
+                  disabled={!email.trim()}
+                  className="w-full !py-3.5 !px-4 !bg-primary !rounded-xl font-semibold !text-sm shadow-md"
                 >
                   {loading ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span>Dispatching Login Code...</span>
-                    </>
+                    "Dispatching Login Code..."
                   ) : (
-                    <>
+                    <span className="inline-flex items-center gap-2">
                       <span>Send Login Code</span>
                       <span className="material-symbols-outlined text-lg">arrow_forward</span>
-                    </>
+                    </span>
                   )}
-                </button>
+                </Button>
 
                 <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-on-surface-variant border-t border-outline-variant/40">
                   <span className="material-symbols-outlined text-sm text-emerald-600">verified_user</span>
@@ -280,14 +278,18 @@ const Login = () => {
                     We sent a 6-digit code to{" "}
                     <span className="font-semibold text-on-surface">{email}</span>
                   </p>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setStep("email")}
-                    className="inline-flex items-center gap-1 text-xs text-primary font-semibold hover:underline mt-1 cursor-pointer"
+                    className="!p-0 text-xs text-primary font-semibold hover:underline hover:!bg-transparent mt-1"
                   >
-                    <span className="material-symbols-outlined text-sm">edit</span>
-                    Change email
-                  </button>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="material-symbols-outlined text-sm">edit</span>
+                      Change email
+                    </span>
+                  </Button>
                 </div>
 
                 {/* 6 Digit Input Group */}
@@ -322,45 +324,53 @@ const Login = () => {
                     </span>
                   </div>
 
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={handleRequestOtp}
                     disabled={resendCooldown > 0 || loading}
-                    className="text-primary font-semibold hover:underline disabled:opacity-40 disabled:no-underline cursor-pointer flex items-center gap-1"
+                    className="!p-0 text-xs text-primary font-semibold hover:underline hover:!bg-transparent"
                   >
-                    <span className="material-symbols-outlined text-xs">refresh</span>
-                    {resendCooldown > 0 ? `Resend (${resendCooldown}s)` : "Resend Code"}
-                  </button>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="material-symbols-outlined text-xs">refresh</span>
+                      {resendCooldown > 0 ? `Resend (${resendCooldown}s)` : "Resend Code"}
+                    </span>
+                  </Button>
                 </div>
 
                 {/* Submit Button */}
-                <button
+                <Button
                   type="submit"
-                  disabled={loading || otp.join("").length !== OTP_LENGTH || expirySeconds <= 0}
-                  className="w-full py-3.5 px-4 bg-primary text-white rounded-xl font-semibold text-sm shadow-md hover:bg-primary/95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                  variant="primary"
+                  size="lg"
+                  loading={loading}
+                  disabled={otp.join("").length !== OTP_LENGTH || expirySeconds <= 0}
+                  className="w-full !py-3.5 !px-4 !bg-primary !rounded-xl font-semibold !text-sm shadow-md"
                 >
                   {loading ? (
-                    <>
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      <span>Verifying & Signing In...</span>
-                    </>
+                    "Verifying & Signing In..."
                   ) : (
-                    <>
+                    <span className="inline-flex items-center gap-2">
                       <span>Verify & Access Dashboard</span>
                       <span className="material-symbols-outlined text-lg">login</span>
-                    </>
+                    </span>
                   )}
-                </button>
+                </Button>
 
                 {/* Back to Step 1 */}
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setStep("email")}
-                  className="w-full py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                  className="w-full !py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface"
                 >
-                  <span className="material-symbols-outlined text-sm">arrow_back</span>
-                  <span>Use a different email</span>
-                </button>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="material-symbols-outlined text-sm">arrow_back</span>
+                    <span>Use a different email</span>
+                  </span>
+                </Button>
               </form>
             )}
 

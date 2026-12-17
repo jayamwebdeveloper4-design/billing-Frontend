@@ -343,10 +343,6 @@ export const AddProforma = ({
     if ((editingProforma || isProformaNoManual) && !newProformaNo.trim()) {
       errs.proformaNo = "Proforma Number is required";
     }
-    if (newGstType === "withGST" && !newGstNumber.trim()) {
-      errs.gstNumber = "Customer GST Number is required when GST mode is With GST";
-    }
-
     if (!newItems || newItems.length === 0) {
       errs.items = "At least one service detail is required";
     } else {
@@ -470,13 +466,14 @@ export const AddProforma = ({
               <p className="text-xs text-gray-500">Provide invoice details, service items, and billing customer.</p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!p-1.5 text-gray-400 hover:text-gray-600"
+          />
         </div>
 
         <form onSubmit={handleSaveProforma} className="space-y-6 text-xs">
@@ -545,19 +542,20 @@ export const AddProforma = ({
                     <span className="text-[10px] text-gray-500 font-bold uppercase block">Address</span>
                     <span className="font-medium text-gray-800">{newAddress || "N/A"}</span>
                   </div>
-                  <div className="md:col-span-2">
-                    <InputFeild
-                      label="Customer GST Number"
-                      required={newGstType === "withGST"}
-                      placeholder="e.g. 33AAAAA0000A1Z5"
-                      value={newGstNumber}
-                      onChange={(e) => {
-                        setNewGstNumber(e.target.value);
-                        if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
-                      }}
-                      error={formErrors.gstNumber}
-                    />
-                  </div>
+                  {newGstType === "withGST" && (
+                    <div className="md:col-span-2">
+                      <InputFeild
+                        label="Customer GST Number (Optional)"
+                        placeholder="e.g. 33AAAAA0000A1Z5"
+                        value={newGstNumber}
+                        onChange={(e) => {
+                          setNewGstNumber(e.target.value);
+                          if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
+                        }}
+                        error={formErrors.gstNumber}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             ) : !isNewCustomerFormOpen ? (
@@ -575,17 +573,18 @@ export const AddProforma = ({
                   }}
                   rightElement={
                     customerSearchQuery ? (
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
+                        icon={X}
                         onClick={() => {
                           setCustomerSearchQuery("");
                           setNewEmailInput("");
                           setIsCustomerSearchOpen(true);
                         }}
-                        className="p-1 text-gray-400 hover:text-gray-600 rounded-full"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
+                        className="!p-1 text-gray-400 hover:text-gray-600 !rounded-full"
+                      />
                     ) : null
                   }
                 />
@@ -753,19 +752,20 @@ export const AddProforma = ({
                     />
                   </div>
 
-                  <div className="md:col-span-2">
-                    <InputFeild
-                      label="Customer GST Number"
-                      required={newGstType === "withGST"}
-                      placeholder="e.g. 33AAAAA0000A1Z5"
-                      value={newGstNumber}
-                      onChange={(e) => {
-                        setNewGstNumber(e.target.value);
-                        if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
-                      }}
-                      error={formErrors.gstNumber}
-                    />
-                  </div>
+                  {newGstType === "withGST" && (
+                    <div className="md:col-span-2">
+                      <InputFeild
+                        label="Customer GST Number (Optional)"
+                        placeholder="e.g. 33AAAAA0000A1Z5"
+                        value={newGstNumber}
+                        onChange={(e) => {
+                          setNewGstNumber(e.target.value);
+                          if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
+                        }}
+                        error={formErrors.gstNumber}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -800,35 +800,39 @@ export const AddProforma = ({
               GST Mode
             </label>
             <div className="grid grid-cols-2 gap-2 bg-gray-200/60 p-1 rounded-xl">
-              <button
+              <Button
                 type="button"
+                variant={newGstType === "withoutGST" ? "secondary" : "ghost"}
+                size="sm"
                 onClick={() => {
                   setNewGstType("withoutGST");
                   if (!editingProforma) computeNextProformaNo("withoutGST");
                   if (formErrors.gstNumber) setFormErrors((prev) => ({ ...prev, gstNumber: null }));
                 }}
-                className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`!py-2 !rounded-lg font-bold text-xs ${
                   newGstType === "withoutGST"
-                    ? "bg-white text-blue-700 shadow-xs"
+                    ? "!bg-white text-blue-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
                 Without GST
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={newGstType === "withGST" ? "secondary" : "ghost"}
+                size="sm"
                 onClick={() => {
                   setNewGstType("withGST");
                   if (!editingProforma) computeNextProformaNo("withGST");
                 }}
-                className={`py-2 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`!py-2 !rounded-lg font-bold text-xs ${
                   newGstType === "withGST"
-                    ? "bg-white text-blue-700 shadow-xs"
+                    ? "!bg-white text-blue-700 shadow-xs"
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
                 With GST ({totalGstPercent}%)
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -865,18 +869,14 @@ export const AddProforma = ({
                     />
                   </div>
                   <div className="w-full sm:w-44 shrink-0">
-                    <div className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 font-bold text-xs">
-                        ₹
-                      </span>
-                      <input
-                        type="number"
-                        placeholder="Price"
-                        value={item.price}
-                        onChange={(e) => handleItemChange(idx, "price", e.target.value)}
-                        className="w-full bg-white border border-[#c3c6d6] rounded-lg pl-6 pr-2.5 py-2 text-xs font-bold text-[#191c1e] outline-none focus:border-[#003d9b] focus:ring-2 focus:ring-[#003d9b]/15 transition-all"
-                      />
-                    </div>
+                    <InputFeild
+                      type="number"
+                      placeholder="Price"
+                      value={item.price}
+                      onChange={(e) => handleItemChange(idx, "price", e.target.value)}
+                      leftElement={<span className="text-gray-400 font-bold text-xs">₹</span>}
+                      inputClassName="!bg-white !py-2 !px-2.5 !text-xs font-bold text-[#191c1e]"
+                    />
                   </div>
                   {newItems.length > 1 && (
                     <Button

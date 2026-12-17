@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { LineChart, BarChart3 } from 'lucide-react';
+import Button from '../../../UI/Components/Button';
 
 const formatINR = (val) => {
   const num = Number(val) || 0;
@@ -209,30 +210,34 @@ export const RevenueAnalyticsChart = ({
         </div>
 
         <div className="inline-flex p-0.5 bg-slate-100 rounded-lg text-xs font-medium border border-slate-200/70 self-start sm:self-auto">
-          <button
+          <Button
             type="button"
+            variant={chartType === 'line' ? 'secondary' : 'ghost'}
+            size="sm"
+            icon={LineChart}
             onClick={() => setChartType('line')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition cursor-pointer outline-none focus:outline-none ${
+            className={`!px-3 !py-1.5 !rounded-md text-xs ${
               chartType === 'line'
-                ? 'bg-white text-blue-600 font-semibold shadow-xs'
+                ? '!bg-white text-blue-600 font-semibold shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <LineChart className="w-3.5 h-3.5" />
-            <span>Line &amp; Area</span>
-          </button>
-          <button
+            Line &amp; Area
+          </Button>
+          <Button
             type="button"
+            variant={chartType === 'bar' ? 'secondary' : 'ghost'}
+            size="sm"
+            icon={BarChart3}
             onClick={() => setChartType('bar')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md transition cursor-pointer outline-none focus:outline-none ${
+            className={`!px-3 !py-1.5 !rounded-md text-xs ${
               chartType === 'bar'
-                ? 'bg-white text-blue-600 font-semibold shadow-xs'
+                ? '!bg-white text-blue-600 font-semibold shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Cashflow Bar</span>
-          </button>
+            Cashflow Bar
+          </Button>
         </div>
       </div>
 

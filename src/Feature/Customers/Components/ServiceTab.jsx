@@ -353,50 +353,54 @@ export const ServiceTab = ({ customer }) => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Open Payment Management */}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              icon={CreditCard}
               onClick={() => setSelectedOrderForPayment(order)}
-              className="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-md transition-colors cursor-pointer"
+              className="!p-1.5 text-emerald-600 hover:text-emerald-700 hover:!bg-emerald-50 !rounded-md"
               title="Manage Payments & Installments"
-            >
-              <CreditCard className="w-4 h-4 text-emerald-600" />
-            </button>
+            />
 
             {/* Toggle first product deactive status */}
             {order.products?.[0] && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Power}
                 onClick={() =>
                   handleToggleDeactive(order.products[0]._id, order.products[0].deactive)
                 }
                 title={order.products[0].deactive ? 'Activate' : 'Deactivate'}
-                className="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-md transition-colors cursor-pointer"
-              >
-                <Power className="w-4 h-4" />
-              </button>
+                className="!p-1.5 text-gray-500 hover:text-amber-600 hover:!bg-amber-50 !rounded-md"
+              />
             )}
 
             {/* Edit Service link */}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              icon={Edit}
               onClick={() => navigate(`/new-order/${customerId}/${order._id}`)}
-              className="p-1.5 text-gray-500 hover:text-[#0052cc] hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+              className="!p-1.5 text-gray-500 hover:text-[#0052cc] hover:!bg-blue-50 !rounded-md"
               title="Edit Service"
-            >
-              <Edit className="w-4 h-4" />
-            </button>
+            />
 
             {/* Delete order */}
             {order.orderId && order.orderId !== 'general' && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Trash2}
                 onClick={() => handleDeleteOrder(order.orderId)}
                 disabled={isDeletingOrder}
-                className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-500 hover:text-red-600 hover:!bg-red-50 !rounded-md"
                 title="Delete Order & Products"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              />
             )}
           </div>
         ),
@@ -432,39 +436,45 @@ export const ServiceTab = ({ customer }) => {
 
           {isAddMenuOpen && (
             <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-50">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={History}
                 onClick={() => {
                   setIsAddMenuOpen(false);
                   setIsOldOrderOpen(true);
                 }}
-                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full !justify-start !px-3.5 !py-2 !rounded-none text-sm font-semibold text-gray-700 hover:!bg-amber-50 hover:text-amber-700"
               >
-                <History className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Add Old Orders</span>
-              </button>
-              <button
+                Add Old Orders
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Plus}
                 onClick={() => {
                   setIsAddMenuOpen(false);
                   handleNewService();
                 }}
-                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0052cc] flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full !justify-start !px-3.5 !py-2 !rounded-none text-sm font-semibold text-gray-700 hover:!bg-blue-50 hover:text-[#0052cc]"
               >
-                <Plus className="w-4 h-4 text-[#0052cc] shrink-0" />
-                <span>Add New Orders</span>
-              </button>
-              <button
+                Add New Orders
+              </Button>
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={FolderPlus}
                 onClick={() => {
                   setIsAddMenuOpen(false);
                   setIsAddProjectOpen(true);
                 }}
-                className="w-full px-3.5 py-2 text-left text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[#0052cc] flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full !justify-start !px-3.5 !py-2 !rounded-none text-sm font-semibold text-gray-700 hover:!bg-blue-50 hover:text-[#0052cc]"
               >
-                <FolderPlus className="w-4 h-4 text-[#0052cc] shrink-0" />
-                <span>Add To Project</span>
-              </button>
+                Add To Project
+              </Button>
             </div>
           )}
         </div>

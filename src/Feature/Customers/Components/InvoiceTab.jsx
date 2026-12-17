@@ -302,36 +302,39 @@ export const InvoiceTab = ({ customer }) => {
           return (
             <div className="inline-flex items-center justify-end gap-1.5">
               {/* Preview Button */}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={Eye}
                 onClick={() => handleOpenViewModal(item)}
-                className="p-1.5 text-gray-500 hover:text-[#0052cc] hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                className="!p-1.5 text-gray-500 hover:text-[#0052cc] hover:!bg-blue-50"
                 title="View PDF Preview"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
+              />
 
               {/* Download Button */}
-              <button
+              <Button
                 type="button"
-                disabled={isDownloadingThis}
+                variant="ghost"
+                size="sm"
+                icon={Download}
+                loading={isDownloadingThis}
                 onClick={() => handleDownloadPdf(item)}
-                className="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="!p-1.5 text-gray-500 hover:text-emerald-700 hover:!bg-emerald-50"
                 title="Download PDF"
-              >
-                <Download className="w-4 h-4" />
-              </button>
+              />
 
               {/* Share / Email Button */}
-              <button
+              <Button
                 type="button"
-                disabled={isEmailingThis}
+                variant="ghost"
+                size="sm"
+                icon={Mail}
+                loading={isEmailingThis}
                 onClick={() => handleEmailInvoice(item)}
-                className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className="!p-1.5 text-gray-500 hover:text-blue-600 hover:!bg-blue-50"
                 title={`Share via Email to ${customer?.email || 'Customer'}`}
-              >
-                <Mail className="w-4 h-4" />
-              </button>
+              />
             </div>
           );
         },
@@ -417,13 +420,14 @@ export const InvoiceTab = ({ customer }) => {
                 )}
 
                 {/* Close Button */}
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
+                  icon={X}
                   onClick={handleCloseViewModal}
-                  className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer ml-1"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                  className="!p-2 text-gray-400 hover:text-gray-600 !rounded-xl ml-1"
+                />
               </div>
             </div>
 

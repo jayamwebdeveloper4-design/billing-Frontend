@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 import GalaxyAiLoader from './GalaxyAiLoader';
 import {
   useAnalyzeAiFileMutation,
@@ -382,13 +383,14 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={handleClose}
-            className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!p-2 text-gray-400 hover:text-gray-700"
+          />
         </div>
 
         {/* Modal Body */}
@@ -487,21 +489,23 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                       : 0;
                     const isActive = activeTab === tab.key && !jsonMode;
                     return (
-                      <button
+                      <Button
                         key={tab.key}
                         type="button"
+                        variant={isActive ? 'primary' : 'secondary'}
+                        size="sm"
                         onClick={() => {
                           setJsonMode(false);
                           setActiveTab(tab.key);
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`!px-3 !py-1.5 text-xs font-semibold ${
                           isActive
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            ? '!bg-blue-600 text-white'
+                            : '!bg-gray-100 text-gray-600 hover:!bg-gray-200'
                         }`}
                       >
                         {tab.label} ({count})
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -545,14 +549,15 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
               </div>
 
               {jsonMode ? (
-                <textarea
+                <InputFeild
+                  as="textarea"
                   value={jsonText}
                   onChange={(e) => {
                     setJsonText(e.target.value);
                     setIsDirty(true);
                   }}
                   rows={16}
-                  className="w-full font-mono text-xs p-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 bg-gray-50"
+                  inputClassName="font-mono !text-xs !p-4 !rounded-xl !border-gray-300 !bg-gray-50"
                 />
               ) : activeRows.length === 0 ? (
                 <div className="py-12 text-center text-sm text-gray-500 border border-gray-200 rounded-xl">
@@ -600,19 +605,23 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                             >
                               <td className="py-2 px-3 text-gray-400 font-mono whitespace-nowrap">
                                 {activeTab === 'customerProducts' ? (
-                                  <button
+                                  <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => toggleExpandRow(rIdx)}
-                                    className="inline-flex items-center gap-1 text-gray-600 hover:text-blue-600 cursor-pointer"
+                                    className="!p-0 text-gray-600 hover:text-blue-600 hover:!bg-transparent"
                                     title="View Dates, Payment History & Renewal Cycles"
                                   >
-                                    {isExpanded ? (
-                                      <ChevronDown className="w-4 h-4 text-blue-600" />
-                                    ) : (
-                                      <ChevronRight className="w-4 h-4" />
-                                    )}
-                                    <span>{rIdx + 1}</span>
-                                  </button>
+                                    <span className="inline-flex items-center gap-1">
+                                      {isExpanded ? (
+                                        <ChevronDown className="w-4 h-4 text-blue-600" />
+                                      ) : (
+                                        <ChevronRight className="w-4 h-4" />
+                                      )}
+                                      <span>{rIdx + 1}</span>
+                                    </span>
+                                  </Button>
                                 ) : (
                                   rIdx + 1
                                 )}
@@ -630,7 +639,7 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                   : row[field] ?? '';
                                 return (
                                   <td key={field} className="py-1.5 px-2 min-w-[115px]">
-                                    <input
+                                    <InputFeild
                                       type={
                                         field.toLowerCase().includes('date') ? 'date' : 'text'
                                       }
@@ -638,7 +647,7 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                       onChange={(e) =>
                                         handleCellChange(activeTab, rIdx, field, e.target.value)
                                       }
-                                      className="w-full px-2 py-1 text-xs text-gray-800 border border-gray-200 rounded-md focus:outline-none focus:border-blue-500 bg-white"
+                                      inputClassName="px-2 py-1 text-xs text-gray-800 border-gray-200 rounded-md bg-white"
                                     />
                                   </td>
                                 );
@@ -646,35 +655,40 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
 
                               {activeTab === 'customerProducts' && (
                                 <td className="py-2 px-3 whitespace-nowrap">
-                                  <button
+                                  <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => toggleExpandRow(rIdx)}
-                                    className="flex flex-col items-start gap-1 text-left cursor-pointer group"
+                                    className="!p-0 text-left hover:!bg-transparent group"
                                   >
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium group-hover:bg-blue-100">
-                                      <CreditCard className="w-3 h-3" />
-                                      {payments.length} Payment{payments.length !== 1 ? 's' : ''} (₹{totalPaid})
+                                    <span className="flex flex-col items-start gap-1">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-medium group-hover:bg-blue-100">
+                                        <CreditCard className="w-3 h-3" />
+                                        {payments.length} Payment{payments.length !== 1 ? 's' : ''} (₹{totalPaid})
+                                      </span>
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-medium group-hover:bg-purple-100">
+                                        <RefreshCw className="w-3 h-3" />
+                                        {renewals.length} Cycle{renewals.length !== 1 ? 's' : ''}
+                                        {activeCycle
+                                          ? ` • C${activeCycle.cycleNumber} (${activeCycle.renewalStatus})`
+                                          : ''}
+                                      </span>
                                     </span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-50 text-purple-700 font-medium group-hover:bg-purple-100">
-                                      <RefreshCw className="w-3 h-3" />
-                                      {renewals.length} Cycle{renewals.length !== 1 ? 's' : ''}
-                                      {activeCycle
-                                        ? ` • C${activeCycle.cycleNumber} (${activeCycle.renewalStatus})`
-                                        : ''}
-                                    </span>
-                                  </button>
+                                  </Button>
                                 </td>
                               )}
 
                               <td className="py-2 px-3 text-right">
-                                <button
+                                <Button
                                   type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  icon={Trash2}
                                   onClick={() => handleDeleteRow(activeTab, rIdx)}
-                                  className="p-1 text-gray-400 hover:text-red-600 rounded hover:bg-red-50 cursor-pointer"
+                                  className="!p-1 text-gray-400 hover:text-red-600 hover:!bg-red-50"
                                   title="Remove row from temp data"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
+                                />
                               </td>
                             </tr>
 
@@ -688,28 +702,30 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                       <Calendar className="w-4 h-4 text-blue-600" />
                                       <span>Subscription Dates &amp; Type:</span>
                                     </div>
-                                    <label className="flex items-center gap-1.5">
+                                    <div className="flex items-center gap-1.5">
                                       <span className="text-gray-500">Start:</span>
-                                      <input
+                                      <InputFeild
                                         type="date"
                                         value={row.startDate || ''}
                                         onChange={(e) =>
                                           handleCellChange(activeTab, rIdx, 'startDate', e.target.value)
                                         }
-                                        className="px-2 py-1 border border-gray-200 rounded text-xs"
+                                        className="!w-auto"
+                                        inputClassName="px-2 py-1 border-gray-200 rounded text-xs bg-white"
                                       />
-                                    </label>
-                                    <label className="flex items-center gap-1.5">
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
                                       <span className="text-gray-500">End:</span>
-                                      <input
+                                      <InputFeild
                                         type="date"
                                         value={row.endDate || ''}
                                         onChange={(e) =>
                                           handleCellChange(activeTab, rIdx, 'endDate', e.target.value)
                                         }
-                                        className="px-2 py-1 border border-gray-200 rounded text-xs"
+                                        className="!w-auto"
+                                        inputClassName="px-2 py-1 border-gray-200 rounded text-xs bg-white"
                                       />
-                                    </label>
+                                    </div>
                                     <label className="flex items-center gap-1.5 cursor-pointer">
                                       <input
                                         type="checkbox"
@@ -764,7 +780,7 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                             {payments.map((p, pIdx) => (
                                               <tr key={pIdx}>
                                                 <td className="py-1 px-1">
-                                                  <input
+                                                  <InputFeild
                                                     type="date"
                                                     value={p.date || ''}
                                                     onChange={(e) =>
@@ -776,11 +792,12 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="px-1.5 py-1 border border-gray-200 rounded"
+                                                    inputClassName="px-1.5 py-1 border-gray-200 rounded text-xs bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1">
-                                                  <select
+                                                  <InputFeild
+                                                    as="select"
                                                     value={p.paymentStage || 'full'}
                                                     onChange={(e) =>
                                                       handleNestedChange(
@@ -791,16 +808,16 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="px-1.5 py-1 border border-gray-200 rounded bg-white"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !bg-white !text-xs"
                                                   >
                                                     <option value="advance">advance</option>
                                                     <option value="mid">mid</option>
                                                     <option value="final">final</option>
                                                     <option value="full">full</option>
-                                                  </select>
+                                                  </InputFeild>
                                                 </td>
                                                 <td className="py-1 px-1 w-24">
-                                                  <input
+                                                  <InputFeild
                                                     type="number"
                                                     value={p.amount ?? 0}
                                                     onChange={(e) =>
@@ -812,11 +829,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-full px-1.5 py-1 border border-gray-200 rounded"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !text-xs !bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1 w-20">
-                                                  <input
+                                                  <InputFeild
                                                     type="number"
                                                     value={p.gstvalue ?? 0}
                                                     onChange={(e) =>
@@ -828,11 +845,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-full px-1.5 py-1 border border-gray-200 rounded"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !text-xs !bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1 w-20">
-                                                  <input
+                                                  <InputFeild
                                                     type="number"
                                                     value={p.tdsAmount ?? 0}
                                                     onChange={(e) =>
@@ -844,11 +861,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-full px-1.5 py-1 border border-gray-200 rounded"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !text-xs !bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1">
-                                                  <input
+                                                  <InputFeild
                                                     type="text"
                                                     value={p.invoiceNo || ''}
                                                     onChange={(e) =>
@@ -860,11 +877,12 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-28 px-1.5 py-1 border border-gray-200 rounded"
+                                                    className="!w-28"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !text-xs !bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1">
-                                                  <input
+                                                  <InputFeild
                                                     type="text"
                                                     value={p.description || ''}
                                                     onChange={(e) =>
@@ -876,12 +894,16 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-36 px-1.5 py-1 border border-gray-200 rounded"
+                                                    className="!w-36"
+                                                    inputClassName="!px-1.5 !py-1 !border-gray-200 !rounded !text-xs !bg-white"
                                                   />
                                                 </td>
                                                 <td className="py-1 px-1 text-right">
-                                                  <button
+                                                  <Button
                                                     type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    icon={Trash2}
                                                     onClick={() =>
                                                       handleDeleteNestedItem(
                                                         rIdx,
@@ -889,10 +911,8 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         pIdx
                                                       )
                                                     }
-                                                    className="p-1 text-gray-400 hover:text-red-600 cursor-pointer"
-                                                  >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                  </button>
+                                                    className="!p-1 text-gray-400 hover:text-red-600"
+                                                  />
                                                 </td>
                                               </tr>
                                             ))}
@@ -932,7 +952,7 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                 <span className="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">
                                                   Cycle #{cyc.cycleNumber || cIdx + 1}
                                                 </span>
-                                                <input
+                                                <InputFeild
                                                   type="date"
                                                   value={cyc.startDate || ''}
                                                   onChange={(e) =>
@@ -944,10 +964,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  className="px-1.5 py-0.5 border border-gray-200 rounded bg-white"
+                                                  className="!w-auto"
+                                                  inputClassName="px-1.5 py-0.5 border-gray-200 rounded text-xs bg-white"
                                                 />
                                                 <span>→</span>
-                                                <input
+                                                <InputFeild
                                                   type="date"
                                                   value={cyc.endDate || ''}
                                                   onChange={(e) =>
@@ -959,9 +980,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  className="px-1.5 py-0.5 border border-gray-200 rounded bg-white"
+                                                  className="!w-auto"
+                                                  inputClassName="px-1.5 py-0.5 border-gray-200 rounded text-xs bg-white"
                                                 />
-                                                <select
+                                                <InputFeild
+                                                  as="select"
                                                   value={cyc.renewalStatus || 'active'}
                                                   onChange={(e) =>
                                                     handleNestedChange(
@@ -972,13 +995,15 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  className="px-1.5 py-0.5 border border-gray-200 rounded bg-white font-medium"
+                                                  className="!w-auto"
+                                                  inputClassName="!px-1.5 !py-0.5 !border-gray-200 !rounded !bg-white font-medium !text-xs"
                                                 >
                                                   <option value="upcoming">upcoming</option>
                                                   <option value="active">active</option>
                                                   <option value="complete">complete</option>
-                                                </select>
-                                                <select
+                                                </InputFeild>
+                                                <InputFeild
+                                                  as="select"
                                                   value={cyc.paymentStatus || 'Unpaid'}
                                                   onChange={(e) =>
                                                     handleNestedChange(
@@ -989,17 +1014,18 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                       e.target.value
                                                     )
                                                   }
-                                                  className="px-1.5 py-0.5 border border-gray-200 rounded bg-white font-medium"
+                                                  className="!w-auto"
+                                                  inputClassName="!px-1.5 !py-0.5 !border-gray-200 !rounded !bg-white font-medium !text-xs"
                                                 >
                                                   <option value="Unpaid">Unpaid</option>
                                                   <option value="Partially Paid">Partially Paid</option>
                                                   <option value="Paid">Paid</option>
-                                                </select>
+                                                </InputFeild>
                                               </div>
                                               <div className="flex items-center gap-2">
-                                                <span className="text-gray-600">
+                                                <span className="text-gray-600 inline-flex items-center gap-1">
                                                   Paid:{' '}
-                                                  <input
+                                                  <InputFeild
                                                     type="number"
                                                     value={cyc.paidAmount ?? 0}
                                                     onChange={(e) =>
@@ -1011,10 +1037,11 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-20 px-1.5 py-0.5 border border-gray-200 rounded bg-white"
+                                                    className="!w-20"
+                                                    inputClassName="!px-1.5 !py-0.5 !border-gray-200 !rounded !bg-white !text-xs"
                                                   />{' '}
                                                   /{' '}
-                                                  <input
+                                                  <InputFeild
                                                     type="number"
                                                     value={cyc.totalAmount ?? 0}
                                                     onChange={(e) =>
@@ -1026,11 +1053,15 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                         e.target.value
                                                       )
                                                     }
-                                                    className="w-20 px-1.5 py-0.5 border border-gray-200 rounded bg-white"
+                                                    className="!w-20"
+                                                    inputClassName="!px-1.5 !py-0.5 !border-gray-200 !rounded !bg-white !text-xs"
                                                   />
                                                 </span>
-                                                <button
+                                                <Button
                                                   type="button"
+                                                  variant="ghost"
+                                                  size="sm"
+                                                  icon={Trash2}
                                                   onClick={() =>
                                                     handleDeleteNestedItem(
                                                       rIdx,
@@ -1038,10 +1069,8 @@ export const AiDataImportModal = ({ isOpen, onClose }) => {
                                                       cIdx
                                                     )
                                                   }
-                                                  className="p-1 text-gray-400 hover:text-red-600 cursor-pointer"
-                                                >
-                                                  <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
+                                                  className="!p-1 text-gray-400 hover:text-red-600"
+                                                />
                                               </div>
                                             </div>
 

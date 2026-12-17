@@ -106,23 +106,27 @@ export const ReportDataSection = ({
           {TABS.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
-              <button
+              <Button
                 key={tab.key}
                 type="button"
+                variant={isActive ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => handleTabChange(tab.key)}
-                className={`flex items-center gap-sm px-md py-2 rounded-lg font-bold text-xs md:text-sm transition-all cursor-pointer ${
+                className={`!px-md !py-2 !rounded-lg font-bold text-xs md:text-sm ${
                   isActive
-                    ? 'bg-primary text-on-primary shadow-sm'
+                    ? '!bg-primary text-on-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  {tab.icon}
+                <span className="inline-flex items-center gap-sm">
+                  <span className="material-symbols-outlined text-[18px]">
+                    {tab.icon}
+                  </span>
+                  <span>
+                    {tab.label} ({tabCounts[tab.key]})
+                  </span>
                 </span>
-                <span>
-                  {tab.label} ({tabCounts[tab.key]})
-                </span>
-              </button>
+              </Button>
             );
           })}
         </div>

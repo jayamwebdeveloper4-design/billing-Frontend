@@ -130,13 +130,14 @@ export const AddPlan = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!p-1.5 text-gray-400 hover:text-gray-600"
+          />
         </div>
 
         {/* Form */}

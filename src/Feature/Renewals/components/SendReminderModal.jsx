@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Send, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
 import { useSendRenewalReminderMutation } from '../../../Redux/Reminder';
 
 const DEFAULT_TEMPLATES = {
@@ -168,13 +169,14 @@ export const SendReminderModal = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full text-gray-500 cursor-pointer transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+            className="!w-8 !h-8 !p-0 !rounded-full text-gray-500"
+          />
         </div>
 
         {/* Modal Scrollable Body */}
@@ -193,50 +195,45 @@ export const SendReminderModal = ({
               ].map((tab) => {
                 const isSelected = activeTemplate === tab.key;
                 return (
-                  <button
+                  <Button
                     key={tab.key}
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleSelectTemplate(tab.key)}
-                    className={`py-2 px-2 rounded-xl text-xs font-bold transition-all text-center border cursor-pointer ${
+                    className={`!py-2 !px-2 !rounded-xl text-xs font-bold text-center ${
                       isSelected
-                        ? 'bg-blue-50 border-[#0052cc] text-[#0052cc] shadow-2xs'
-                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                        ? '!bg-blue-50 !border-[#0052cc] text-[#0052cc] shadow-2xs'
+                        : '!bg-white !border-gray-200 text-gray-600 hover:!bg-gray-50 hover:text-gray-900'
                     }`}
                   >
                     {tab.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           </div>
 
           {/* Email Subject Input */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider block">
-              Email Subject
-            </label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Enter subject..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all"
-            />
-          </div>
+          <InputFeild
+            label="Email Subject"
+            type="text"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="Enter subject..."
+            inputClassName="!bg-gray-50 !border-gray-200 !rounded-xl !text-xs font-semibold text-gray-900 focus:!border-blue-500 focus:!bg-white"
+          />
 
           {/* Email Content Textarea */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-gray-600 uppercase tracking-wider block">
-              Email Message Content
-            </label>
-            <textarea
-              rows={6}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Enter email content..."
-              className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-800 font-mono leading-relaxed outline-none focus:border-blue-500 focus:bg-white transition-all"
-            />
-          </div>
+          <InputFeild
+            label="Email Message Content"
+            as="textarea"
+            rows={6}
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="Enter email content..."
+            inputClassName="!bg-gray-50 !border-gray-200 !rounded-xl !p-3 !text-xs text-gray-800 font-mono leading-relaxed focus:!border-blue-500 focus:!bg-white"
+          />
         </div>
 
         {/* Modal Footer */}
@@ -245,14 +242,16 @@ export const SendReminderModal = ({
             Active: <span className="font-bold text-gray-800">{activeTemplate}</span>
           </span>
           <div className="flex items-center gap-2.5">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
               disabled={isSending}
-              className="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer"
+              className="!rounded-xl text-xs font-bold text-gray-600 hover:!bg-gray-200"
             >
               Cancel
-            </button>
+            </Button>
             <Button
               icon={Send}
               onClick={handleSend}

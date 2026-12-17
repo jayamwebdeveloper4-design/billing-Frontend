@@ -8,6 +8,7 @@ import {
   useUpdateCustomerMutation,
 } from '../../Redux/Customer';
 import Button from '../../UI/Components/Button';
+import Header from '../../UI/LayoutComponents/Header';
 import Tabwizard from './Components/Tabwizard';
 import CustomerTab from './Components/customerTab';
 import ServiceTab from './Components/ServiceTab';
@@ -81,32 +82,23 @@ export const CustomerDetails = () => {
   return (
     <div className="p-2 max-w-7xl mx-auto space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2">
-        {/* Left: Back Arrow + Title + Subtitle */}
-        <div className="flex items-start gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={ArrowLeft}
-            onClick={() => navigate('/customers')}
-            className="p-2 text-gray-700 hover:text-[#003d9b] hover:bg-gray-100 rounded-lg mt-0.5"
-            title="Back to Customers list"
-          />
-          <div>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">
-              {primaryName}
-            </h1>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {isNew ? 'Create a new customer profile' : `${primaryName} - Profile & Payments`}
-            </p>
-          </div>
-        </div>
-
-        {/* Right: Tab Wizard (hidden when creating new customer) */}
-        {!isNew && (
-          <Tabwizard activeTab={activeTab} onTabChange={setActiveTab} />
-        )}
-      </div>
+      <Header
+        title={
+          <span className="inline-flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={ArrowLeft}
+              onClick={() => navigate('/customers')}
+              className="!p-2 text-gray-700 hover:text-[#003d9b] hover:!bg-gray-100 !rounded-lg"
+              title="Back to Customers list"
+            />
+            <span className="font-black">{primaryName}</span>
+          </span>
+        }
+        subtitle={isNew ? 'Create a new customer profile' : `${primaryName} - Profile & Payments`}
+        action={!isNew ? <Tabwizard activeTab={activeTab} onTabChange={setActiveTab} /> : null}
+      />
 
       {/* Tab Content */}
       <div className="pt-2">

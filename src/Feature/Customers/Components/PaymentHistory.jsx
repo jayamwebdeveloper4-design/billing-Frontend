@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../../../UI/Components/Button';
+import InputFeild from '../../../UI/Components/InputFeild';
+import Table from '../../../UI/Components/Table';
 import {
   useGetProductsQuery,
   useAddPaymentMutation,
@@ -390,27 +392,31 @@ export const PaymentHistoryModal = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              icon={Download}
               onClick={downloadSampleExcel}
               disabled={isExporting}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="!px-2.5 !py-1.5 text-xs font-bold text-gray-700"
               title="Download Sample Excel Template"
             >
-              <Download className="w-3.5 h-3.5 text-gray-500" />
-              <span>{isExporting ? 'Loading...' : 'Sample Excel'}</span>
-            </button>
+              {isExporting ? 'Loading...' : 'Sample Excel'}
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              icon={Upload}
               onClick={() => fileInputRef.current?.click()}
               disabled={isExporting}
-              className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="!px-2.5 !py-1.5 text-xs font-bold text-gray-700"
               title="Import Payments from Excel"
             >
-              <Upload className="w-3.5 h-3.5 text-gray-500" />
-              <span>{isExporting ? 'Loading...' : 'Import Excel'}</span>
-            </button>
+              {isExporting ? 'Loading...' : 'Import Excel'}
+            </Button>
             <input
               type="file"
               ref={fileInputRef}
@@ -419,13 +425,14 @@ export const PaymentHistoryModal = ({
               className="hidden"
             />
 
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
+              icon={X}
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-700 transition-colors cursor-pointer ml-1"
-            >
-              <X className="w-5 h-5" />
-            </button>
+              className="!w-8 !h-8 !p-0 !rounded-full text-gray-400 hover:text-gray-700 ml-1"
+            />
           </div>
         </div>
 
@@ -442,117 +449,124 @@ export const PaymentHistoryModal = ({
 
           {/* Payment Rows Table / List */}
           <div className="border border-gray-200/90 rounded-xl overflow-hidden bg-white shadow-2xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[720px]">
-                <thead>
-                  <tr className="bg-[#f8f9fb] border-b border-gray-200/80 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                    <th className="py-3 px-4">Service / Product <span className="text-red-500">*</span></th>
-                    <th className="py-3 px-4 w-36">Date <span className="text-red-500">*</span></th>
-                    <th className="py-3 px-4 w-32">Stage</th>
-                    <th className="py-3 px-4 w-32">Amount (₹) <span className="text-red-500">*</span></th>
-                    <th className="py-3 px-3 text-center w-24">GST</th>
-                    <th className="py-3 px-4">Description</th>
-                    <th className="py-3 px-3 text-right w-12"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100 text-xs">
-                  {paymentRows.map((row, idx) => (
-                    <tr key={row.id} className="hover:bg-gray-50/60 transition-colors">
-                      {/* Service selector */}
-                      <td className="py-2.5 px-4">
-                        <select
-                          value={row.productId}
-                          onChange={(e) => handleRowChange(row.id, 'productId', e.target.value)}
-                          className="w-full h-8 bg-[#f8f9fb] border border-gray-300 rounded-md px-2 text-xs font-semibold text-gray-800 outline-none focus:border-[#0052cc] focus:bg-white"
-                        >
-                          <option value="">Select Service...</option>
-                          {customerProducts.map((p) => (
-                            <option key={p._id} value={p._id}>
-                              {p.product} {p.variant ? `(${p.variant})` : ''} — ₹{Number(p.price || 0).toLocaleString()}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-
-                      {/* Payment Date */}
-                      <td className="py-2.5 px-4">
-                        <input
-                          type="date"
-                          value={row.date}
-                          onChange={(e) => handleRowChange(row.id, 'date', e.target.value)}
-                          className="w-full h-8 bg-[#f8f9fb] border border-gray-300 rounded-md px-2 text-xs font-medium text-gray-800 outline-none focus:border-[#0052cc] focus:bg-white"
-                        />
-                      </td>
-
-                      {/* Payment Stage */}
-                      <td className="py-2.5 px-4">
-                        <select
-                          value={row.paymentStage}
-                          onChange={(e) => handleRowChange(row.id, 'paymentStage', e.target.value)}
-                          className="w-full h-8 bg-[#f8f9fb] border border-gray-300 rounded-md px-2 text-xs font-medium text-gray-800 outline-none focus:border-[#0052cc] focus:bg-white"
-                        >
-                          <option value="full">Full</option>
-                          <option value="advance">Advance</option>
-                          <option value="mid">Mid</option>
-                          <option value="final">Final</option>
-                        </select>
-                      </td>
-
-                      {/* Amount */}
-                      <td className="py-2.5 px-4">
-                        <div className="relative">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 font-bold text-xs">
-                            ₹
-                          </span>
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            placeholder="0"
-                            value={row.amount}
-                            onChange={(e) => handleRowChange(row.id, 'amount', e.target.value)}
-                            className="w-full h-8 pl-6 pr-2 bg-[#f8f9fb] border border-gray-300 rounded-md text-xs font-bold text-emerald-700 outline-none focus:border-[#0052cc] focus:bg-white"
-                          />
-                        </div>
-                      </td>
-
-                      {/* With GST Toggle */}
-                      <td className="py-2.5 px-3 text-center">
-                        <input
-                          type="checkbox"
-                          checked={row.withGst}
-                          onChange={(e) => handleRowChange(row.id, 'withGst', e.target.checked)}
-                          className="w-4 h-4 text-[#0052cc] rounded border-gray-300 focus:ring-[#0052cc] cursor-pointer"
-                        />
-                      </td>
-
-                      {/* Description */}
-                      <td className="py-2.5 px-4">
-                        <input
-                          type="text"
-                          placeholder="e.g. Bank Transfer"
-                          value={row.description}
-                          onChange={(e) => handleRowChange(row.id, 'description', e.target.value)}
-                          className="w-full h-8 bg-[#f8f9fb] border border-gray-300 rounded-md px-2.5 text-xs text-gray-800 outline-none focus:border-[#0052cc] focus:bg-white"
-                        />
-                      </td>
-
-                      {/* Action */}
-                      <td className="py-2.5 px-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveRow(row.id)}
-                          disabled={paymentRows.length <= 1}
-                          className="p-1 text-gray-400 hover:text-red-600 rounded disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table
+              data={paymentRows}
+              keyField="id"
+              className="!border-0 !rounded-none !shadow-none [&_table]:!min-w-[720px] [&_tr]:!h-auto [&_th]:!py-3 [&_th]:!px-4 [&_td]:!py-2.5 [&_td]:!px-4"
+              columns={[
+                {
+                  key: 'productId',
+                  label: 'Service / Product *',
+                  render: (row) => (
+                    <InputFeild
+                      as="select"
+                      value={row.productId}
+                      onChange={(e) => handleRowChange(row.id, 'productId', e.target.value)}
+                      inputClassName="!h-8 !border-gray-300 !rounded-md !px-2 !py-0 !text-xs font-semibold text-gray-800"
+                    >
+                      <option value="">Select Service...</option>
+                      {customerProducts.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.product} {p.variant ? `(${p.variant})` : ''} — ₹{Number(p.price || 0).toLocaleString()}
+                        </option>
+                      ))}
+                    </InputFeild>
+                  ),
+                },
+                {
+                  key: 'date',
+                  label: 'Date *',
+                  width: '144px',
+                  render: (row) => (
+                    <InputFeild
+                      type="date"
+                      value={row.date}
+                      onChange={(e) => handleRowChange(row.id, 'date', e.target.value)}
+                      inputClassName="h-8 border-gray-300 rounded-md px-2 py-1 text-xs font-medium text-gray-800"
+                    />
+                  ),
+                },
+                {
+                  key: 'paymentStage',
+                  label: 'Stage',
+                  width: '128px',
+                  render: (row) => (
+                    <InputFeild
+                      as="select"
+                      value={row.paymentStage}
+                      onChange={(e) => handleRowChange(row.id, 'paymentStage', e.target.value)}
+                      inputClassName="!h-8 !border-gray-300 !rounded-md !px-2 !py-0 !text-xs font-medium text-gray-800"
+                    >
+                      <option value="full">Full</option>
+                      <option value="advance">Advance</option>
+                      <option value="mid">Mid</option>
+                      <option value="final">Final</option>
+                    </InputFeild>
+                  ),
+                },
+                {
+                  key: 'amount',
+                  label: 'Amount (₹) *',
+                  width: '128px',
+                  render: (row) => (
+                    <InputFeild
+                      type="number"
+                      min="0"
+                      step="any"
+                      placeholder="0"
+                      value={row.amount}
+                      onChange={(e) => handleRowChange(row.id, 'amount', e.target.value)}
+                      leftElement={<span className="text-gray-500 font-bold text-xs">₹</span>}
+                      inputClassName="!h-8 !px-2 !py-0 !border-gray-300 !rounded-md !text-xs font-bold text-emerald-700"
+                    />
+                  ),
+                },
+                {
+                  key: 'withGst',
+                  label: 'GST',
+                  align: 'center',
+                  width: '96px',
+                  render: (row) => (
+                    <input
+                      type="checkbox"
+                      checked={row.withGst}
+                      onChange={(e) => handleRowChange(row.id, 'withGst', e.target.checked)}
+                      className="w-4 h-4 text-[#0052cc] rounded border-gray-300 focus:ring-[#0052cc] cursor-pointer"
+                    />
+                  ),
+                },
+                {
+                  key: 'description',
+                  label: 'Description',
+                  render: (row) => (
+                    <InputFeild
+                      type="text"
+                      placeholder="e.g. Bank Transfer"
+                      value={row.description}
+                      onChange={(e) => handleRowChange(row.id, 'description', e.target.value)}
+                      inputClassName="!h-8 !border-gray-300 !rounded-md !px-2.5 !py-0 !text-xs text-gray-800"
+                    />
+                  ),
+                },
+                {
+                  key: 'actions',
+                  label: '',
+                  align: 'right',
+                  width: '48px',
+                  render: (row) => (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      icon={Trash2}
+                      onClick={() => handleRemoveRow(row.id)}
+                      disabled={paymentRows.length <= 1}
+                      className="!p-1 text-gray-400 hover:text-red-600"
+                    />
+                  ),
+                },
+              ]}
+            />
 
             {/* Add Row Button */}
             <div className="p-3 border-t border-gray-100 bg-[#f8f9fb]/50 flex justify-between items-center">
@@ -581,13 +595,15 @@ export const PaymentHistoryModal = ({
                 </label>
                 <p className="text-xs text-blue-700">Required because one or more payments have GST enabled.</p>
               </div>
-              <input
-                type="text"
-                placeholder="e.g. 33AAAAA0000A1Z5"
-                value={gstin}
-                onChange={(e) => setGstin(e.target.value)}
-                className="w-full sm:w-64 h-9 bg-white border border-blue-300 rounded-lg px-3 text-xs font-bold text-gray-900 outline-none uppercase"
-              />
+              <div className="w-full sm:w-64">
+                <InputFeild
+                  type="text"
+                  placeholder="e.g. 33AAAAA0000A1Z5"
+                  value={gstin}
+                  onChange={(e) => setGstin(e.target.value)}
+                  inputClassName="!h-9 !bg-white !border-blue-300 !rounded-lg !px-3 !py-0 !text-xs font-bold text-gray-900 uppercase"
+                />
+              </div>
             </div>
           )}
         </div>

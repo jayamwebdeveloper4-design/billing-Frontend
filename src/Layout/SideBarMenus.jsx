@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import Button from '../UI/Components/Button';
 
 export const navItems = [
   { name: 'Dashboard', path: '/dashboard', icon: 'dashboard' },
@@ -67,30 +68,35 @@ const SideBarMenus = ({ isCollapsed, onExpandSidebar }) => {
         if (item.subItems) {
           return (
             <div key={item.name} className="space-y-unit">
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => {
                   if (isCollapsed && window.innerWidth >= 1024) onExpandSidebar?.();
                   toggleMenu(item.name);
                 }}
                 title={isCollapsed ? item.name : ''}
-                className={`w-full flex items-center transition-colors hover:bg-surface-container-high rounded-lg group ${
-                  isActive ? 'text-primary font-bold bg-primary/5' : 'text-on-surface-variant'
-                } ${isCollapsed ? 'lg:justify-center lg:py-md justify-between px-md py-sm' : 'justify-between px-md py-sm'}`}
+                className={`w-full hover:!bg-surface-container-high !rounded-lg group ${
+                  isActive ? 'text-primary font-bold !bg-primary/5' : 'text-on-surface-variant'
+                } ${isCollapsed ? 'lg:!justify-center lg:py-md !justify-between px-md py-sm' : '!justify-between px-md py-sm'}`}
               >
-                <div className="flex items-center gap-md">
-                  <span className="material-symbols-outlined">{item.icon}</span>
-                  <span className={`font-body-md text-body-md whitespace-nowrap ${isCollapsed ? 'lg:hidden' : ''}`}>
-                    {item.name}
+                <span className="w-full flex items-center justify-between">
+                  <span className="flex items-center gap-md">
+                    <span className="material-symbols-outlined">{item.icon}</span>
+                    <span className={`font-body-md text-body-md whitespace-nowrap ${isCollapsed ? 'lg:hidden' : ''}`}>
+                      {item.name}
+                    </span>
                   </span>
-                </div>
-                <span
-                  className={`material-symbols-outlined transition-transform duration-200 ${
-                    isExpanded ? 'rotate-180' : ''
-                  } ${isCollapsed ? 'lg:hidden' : ''}`}
-                >
-                  expand_more
+                  <span
+                    className={`material-symbols-outlined transition-transform duration-200 ${
+                      isExpanded ? 'rotate-180' : ''
+                    } ${isCollapsed ? 'lg:hidden' : ''}`}
+                  >
+                    expand_more
+                  </span>
                 </span>
-              </button>
+              </Button>
               {isExpanded && (
                 <div
                   className={`ml-xl mt-1 space-y-unit border-l border-outline-variant ${

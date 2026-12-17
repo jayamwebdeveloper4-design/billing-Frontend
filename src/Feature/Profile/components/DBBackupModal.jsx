@@ -15,6 +15,7 @@ import {
 
 import Button from "../../../UI/Components/Button";
 import InputFeild from "../../../UI/Components/InputFeild";
+import Table from "../../../UI/Components/Table";
 import {
   downloadDatabaseBackup,
   downloadServerBackupFile,
@@ -163,13 +164,14 @@ export const DBBackupModal = ({ isOpen, onClose }) => {
               <p className="text-xs text-gray-500">Full database snapshot and safeguard across all collections</p>
             </div>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
+            icon={X}
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!w-8 !h-8 !p-0 text-gray-400 hover:text-gray-600"
+          />
         </div>
 
         {/* Operational Body */}
@@ -296,81 +298,84 @@ export const DBBackupModal = ({ isOpen, onClose }) => {
                 No backup files currently stored in backend folder.
               </div>
             ) : (
-              <div className="border border-gray-200/90 rounded-xl overflow-hidden bg-white shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse min-w-[500px]">
-                    <thead>
-                      <tr className="bg-gray-50/80 border-b border-gray-200/80 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-                        <th className="px-4 py-3">Backup File</th>
-                        <th className="px-4 py-3">Date Created</th>
-                        <th className="px-4 py-3">Size</th>
-                        <th className="px-4 py-3 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {serverBackups.map((b) => (
-                        <tr key={b.filename} className="hover:bg-blue-50/30 transition-colors">
-                          <td className="px-4 py-3 font-mono text-[11px] font-bold text-gray-900">
-                            <div className="flex items-center gap-2 truncate max-w-[260px]" title={b.filename}>
-                              <FileCode2 className="w-4 h-4 text-blue-600 shrink-0" />
-                              <span className="truncate">{b.filename}</span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-gray-500 text-[11px] whitespace-nowrap">
-                            {b.createdAt ? new Date(b.createdAt).toLocaleString("en-GB") : "—"}
-                          </td>
-                          <td className="px-4 py-3 font-semibold text-gray-800 text-[11px] whitespace-nowrap">
-                            {b.sizeFormatted || `${(b.size / 1024).toFixed(1)} KB`}
-                          </td>
-                          <td className="px-4 py-3 text-right whitespace-nowrap">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {/* DOWNLOAD BUTTON */}
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                icon={Download}
-                                onClick={() => handleDownloadFile(b.filename)}
-                                title="Download this backup to your computer"
-                              >
-                                Download
-                              </Button>
-
-                              {/* RESTORE BUTTON */}
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                icon={RotateCcw}
-                                onClick={() => {
-                                  setSelectedFileForRestore(b.filename);
-                                  setConfirmText("");
-                                }}
-                                className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
-                                title="Restore database using this backup"
-                              >
-                                Restore
-                              </Button>
-
-                              {/* DELETE BUTTON */}
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                icon={Trash2}
-                                onClick={() => handleDeleteFile(b.filename)}
-                                disabled={deletingFilename === b.filename}
-                                className="text-gray-400 hover:text-red-600"
-                                title="Delete this file from backend"
-                              />
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              <Table
+                data={serverBackups}
+                keyField="filename"
+                className="[&_table]:!min-w-[500px] [&_tr]:!h-auto [&_th]:!px-4 [&_th]:!py-3 [&_td]:!px-4 [&_td]:!py-3"
+                columns={[
+                  {
+                    key: "filename",
+                    label: "Backup File",
+                    render: (b) => (
+                      <div className="flex items-center gap-2 truncate max-w-[260px] font-mono text-[11px] font-bold text-gray-900" title={b.filename}>
+                        <FileCode2 className="w-4 h-4 text-blue-600 shrink-0" />
+                        <span className="truncate">{b.filename}</span>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "createdAt",
+                    label: "Date Created",
+                    render: (b) => (
+                      <span className="text-gray-500 text-[11px] whitespace-nowrap">
+                        {b.createdAt ? new Date(b.createdAt).toLocaleString("en-GB") : "—"}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "size",
+                    label: "Size",
+                    render: (b) => (
+                      <span className="font-semibold text-gray-800 text-[11px] whitespace-nowrap">
+                        {b.sizeFormatted || `${(b.size / 1024).toFixed(1)} KB`}
+                      </span>
+                    ),
+                  },
+                  {
+                    key: "actions",
+                    label: "Actions",
+                    align: "right",
+                    render: (b) => (
+                      <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          icon={Download}
+                          onClick={() => handleDownloadFile(b.filename)}
+                          title="Download this backup to your computer"
+                        >
+                          Download
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          icon={RotateCcw}
+                          onClick={() => {
+                            setSelectedFileForRestore(b.filename);
+                            setConfirmText("");
+                          }}
+                          className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                          title="Restore database using this backup"
+                        >
+                          Restore
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          icon={Trash2}
+                          onClick={() => handleDeleteFile(b.filename)}
+                          disabled={deletingFilename === b.filename}
+                          className="text-gray-400 hover:text-red-600"
+                          title="Delete this file from backend"
+                        />
+                      </div>
+                    ),
+                  },
+                ]}
+              />
             )}
           </div>
 
@@ -394,12 +399,12 @@ export const DBBackupModal = ({ isOpen, onClose }) => {
                 <label className="text-[11px] font-bold uppercase text-gray-700 tracking-wider">
                   Type <span className="text-red-600 font-black">RESTORE</span> in capital letters to confirm:
                 </label>
-                <input
+                <InputFeild
                   type="text"
                   value={confirmText}
                   onChange={(e) => setConfirmText(e.target.value)}
                   placeholder="Type RESTORE"
-                  className="w-full px-3.5 py-2.5 bg-white border border-red-300 rounded-lg text-xs font-mono font-bold focus:ring-2 focus:ring-red-500/20 focus:border-red-600 outline-none transition-all"
+                  inputClassName="!px-3.5 !py-2.5 !bg-white !border-red-300 !rounded-lg !text-xs font-mono font-bold focus:!border-red-600"
                 />
               </div>
 

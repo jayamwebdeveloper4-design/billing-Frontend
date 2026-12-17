@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Header from '../../UI/LayoutComponents/Header';
+import Button from '../../UI/Components/Button';
+import InputFeild from '../../UI/Components/InputFeild';
 import { useGetReportDataQuery } from '../../Redux/Report';
 import {
   ReportAnalyticsChart,
@@ -98,81 +100,73 @@ export const Report = () => {
           <div className="flex flex-wrap items-center gap-sm shrink-0">
             {/* Month Select (shown when Month mode is active) */}
             {filterMode === 'month' && (
-              <div className="relative">
-                <select
+              <div className="w-32">
+                <InputFeild
+                  as="select"
                   aria-label="Select Month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="bg-surface-container-lowest border border-outline-variant rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-on-surface outline-none cursor-pointer appearance-none focus:ring-1 focus:ring-primary focus:border-primary"
-                >
-                  {MONTH_OPTIONS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[16px]">
-                  expand_more
-                </span>
+                  options={MONTH_OPTIONS}
+                  inputClassName="!bg-surface-container-lowest !border-outline-variant !rounded-xl !py-2 !px-3 !text-xs font-bold text-on-surface"
+                />
               </div>
             )}
 
             {/* Year Select (shown when Month or Year mode is active) */}
             {(filterMode === 'month' || filterMode === 'year') && (
-              <div className="relative">
-                <select
+              <div className="w-24">
+                <InputFeild
+                  as="select"
                   aria-label="Select Year"
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(e.target.value)}
-                  className="bg-surface-container-lowest border border-outline-variant rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-on-surface outline-none cursor-pointer appearance-none focus:ring-1 focus:ring-primary focus:border-primary"
-                >
-                  {availableYears.map((yr) => (
-                    <option key={yr} value={yr}>
-                      {yr}
-                    </option>
-                  ))}
-                </select>
-                <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[16px]">
-                  expand_more
-                </span>
+                  options={availableYears.map((yr) => ({ value: yr, label: yr }))}
+                  inputClassName="!bg-surface-container-lowest !border-outline-variant !rounded-xl !py-2 !px-3 !text-xs font-bold text-on-surface"
+                />
               </div>
             )}
 
             {/* Separate Mode Buttons: Month | Year | All */}
             <div className="inline-flex p-1 bg-surface-container-low rounded-xl border border-outline-variant/60 text-xs font-bold">
-              <button
+              <Button
                 type="button"
+                variant={filterMode === 'month' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setFilterMode('month')}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                className={`!px-3 !py-1.5 !rounded-lg text-xs whitespace-nowrap ${
                   filterMode === 'month'
-                    ? 'bg-primary text-on-primary shadow-xs'
+                    ? '!bg-primary text-on-primary shadow-xs'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 Month
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={filterMode === 'year' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setFilterMode('year')}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                className={`!px-3 !py-1.5 !rounded-lg text-xs whitespace-nowrap ${
                   filterMode === 'year'
-                    ? 'bg-primary text-on-primary shadow-xs'
+                    ? '!bg-primary text-on-primary shadow-xs'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 Year
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant={filterMode === 'all' ? 'primary' : 'ghost'}
+                size="sm"
                 onClick={() => setFilterMode('all')}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer whitespace-nowrap ${
+                className={`!px-3 !py-1.5 !rounded-lg text-xs whitespace-nowrap ${
                   filterMode === 'all'
-                    ? 'bg-primary text-on-primary shadow-xs'
+                    ? '!bg-primary text-on-primary shadow-xs'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 All
-              </button>
+              </Button>
             </div>
           </div>
         }

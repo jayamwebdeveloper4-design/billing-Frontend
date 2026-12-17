@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import Button from '../../../UI/Components/Button';
 
 const SERIES_DEFS = [
   {
@@ -114,22 +115,26 @@ export const ReportAnalyticsChart = ({
           {SERIES_DEFS.map((series) => {
             const isActive = visibleSeries[series.key];
             return (
-              <button
+              <Button
                 key={series.key}
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => toggleSeries(series.key)}
-                className={`flex items-center gap-sm py-xs transition-all cursor-pointer text-xs font-bold ${
+                className={`!px-2 !py-1 text-xs font-bold ${
                   isActive
                     ? 'text-on-surface'
                     : 'opacity-40 hover:opacity-80 text-on-surface-variant'
                 }`}
               >
-                <span
-                  className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
-                  style={{ backgroundColor: series.color }}
-                />
-                <span>{series.label}</span>
-              </button>
+                <span className="inline-flex items-center gap-sm">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                    style={{ backgroundColor: series.color }}
+                  />
+                  <span>{series.label}</span>
+                </span>
+              </Button>
             );
           })}
         </div>

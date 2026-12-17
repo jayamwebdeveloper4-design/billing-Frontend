@@ -64,11 +64,7 @@ export const SubCatagary = ({
   const filteredSubCats = useMemo(() => {
     if (!searchQuery.trim()) return subCategories;
     const q = searchQuery.toLowerCase().trim();
-    return subCategories.filter(
-      (sc) =>
-        sc.name?.toLowerCase().includes(q) ||
-        sc.plans?.some((p) => p.name?.toLowerCase().includes(q))
-    );
+    return subCategories.filter((sc) => sc.name?.toLowerCase().includes(q));
   }, [subCategories, searchQuery]);
 
   // Open Add Modal
@@ -222,22 +218,22 @@ export const SubCatagary = ({
       render: (row) => {
         if (row.oneTimePayment) {
           return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-              <CreditCard className="w-3.5 h-3.5" /> One-Time Setup
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+              <CreditCard className="w-3.5 h-3.5 shrink-0" /> One-Time Setup
             </span>
           );
         }
         if (row.hasPlan) {
           const count = row.plans?.length || 0;
           return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-              <Layers className="w-3.5 h-3.5" /> Tiered Plans ({count})
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+              <Layers className="w-3.5 h-3.5 shrink-0" /> Tiered Plans ({count})
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <CheckCircle2 className="w-3.5 h-3.5" /> Fixed Single Price
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Fixed Single Price
           </span>
         );
       },
@@ -287,8 +283,8 @@ export const SubCatagary = ({
         }
         if (row.hasPlan) {
           return (
-            <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> Per Plan Tier
+            <span className="text-xs text-emerald-700 font-medium inline-flex items-center gap-1 whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Per Plan Tier
             </span>
           );
         }
@@ -306,14 +302,14 @@ export const SubCatagary = ({
       label: 'Actions',
       align: 'right',
       render: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
           {row.hasPlan && (
             <Button
               variant="outline"
               size="sm"
               icon={Layers}
               onClick={() => onManagePlans(row)}
-              className="text-blue-700 hover:bg-blue-50 border-blue-200"
+              className="text-blue-700 hover:bg-blue-50 border-blue-200 whitespace-nowrap"
             >
               Plans ({row.plans?.length || 0})
             </Button>
@@ -399,13 +395,14 @@ export const SubCatagary = ({
                   <p className="text-xs text-gray-500 font-medium">Under {category.name}</p>
                 </div>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
+                icon={X}
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+                className="!p-1.5 text-gray-400 hover:text-gray-600"
+              />
             </div>
 
             {/* Modal Form */}
